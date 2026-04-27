@@ -8,9 +8,9 @@
 ### Game Engine
 
 - [x] **ENG-01**: User sees a hand dealt from a 6-deck shoe with standard Vegas rules (dealer stands soft 17, double after split)
-- [ ] **ENG-02**: User can hit, stand, double down, or split with buttons that enable/disable contextually (split only on pairs, double only on first two cards)
+- [x] **ENG-02**: User can hit, stand, double down, or split with buttons that enable/disable contextually (split only on pairs, double only on first two cards)
 - [x] **ENG-03**: User sees their cards and computed hand total, correctly displaying hard vs soft totals (e.g. "Soft 17" vs "Hard 17")
-- [ ] **ENG-04**: User sees the dealer's upcard prominently displayed, with hole card hidden until dealer's turn
+- [x] **ENG-04**: User sees the dealer's upcard prominently displayed, with hole card hidden until dealer's turn
 - [x] **ENG-05**: Natural blackjack (ace + 10-value on first two cards) is detected and resolved before action buttons appear
 
 ### Strategy Feedback
@@ -19,7 +19,7 @@
 - [ ] **FEED-02**: When incorrect, user sees what the correct move was (e.g. "Correct move: Hit")
 - [ ] **FEED-03**: User sees an explanation of why the correct move is optimal for that specific hand (e.g. "Hit A,7 vs 9 because your soft 18 loses to dealer's likely 19")
 - [ ] **FEED-04**: User sees a basic strategy chart with the current hand's cell highlighted after each decision
-- [ ] **FEED-05**: Strategy lookup table matches 6-deck, dealer stands soft 17, double after split rules exactly
+- [x] **FEED-05**: Strategy lookup table matches 6-deck, dealer stands soft 17, double after split rules exactly
 
 ### Game Modes
 
@@ -59,11 +59,11 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | ENG-01 | Phase 1 | Complete (01-01) |
-| ENG-02 | Phase 1 | Pending |
+| ENG-02 | Phase 1 | Complete |
 | ENG-03 | Phase 1 | Complete (01-01) |
-| ENG-04 | Phase 1 | Pending |
+| ENG-04 | Phase 1 | Complete |
 | ENG-05 | Phase 1 | Complete (01-01) |
-| FEED-05 | Phase 1 | Pending |
+| FEED-05 | Phase 1 | Complete |
 | FEED-01 | Phase 2 | Pending |
 | FEED-02 | Phase 2 | Pending |
 | FEED-03 | Phase 2 | Pending |
