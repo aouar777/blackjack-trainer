@@ -79,6 +79,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
-| 2. Drill Mode and Feedback | 2/2 | Complete   | 2026-04-27 |
+| 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
 | 3. Full Game Mode | 0/? | Not started | - |
 | 4. Stats and Weak Spots | 0/? | Not started | - |
