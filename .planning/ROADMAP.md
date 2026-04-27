@@ -46,7 +46,7 @@ Plans:
   5. User can switch between drill mode and full game mode via a toggle
 **Plans:** 2 plans
 Plans:
-- [ ] 02-01-PLAN.md — Install Zustand/Tailwind, create stores and drill loop, build DrillTable + FeedbackBanner + ModeToggle
+- [x] 02-01-PLAN.md — Install Zustand/Tailwind, create stores and drill loop, build DrillTable + FeedbackBanner + ModeToggle
 - [ ] 02-02-PLAN.md — Explanation engine, strategy highlight hook, StrategyChart component with cell highlighting
 
 ### Phase 3: Full Game Mode
@@ -79,6 +79,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
-| 2. Drill Mode and Feedback | 0/2 | In progress | - |
+| 2. Drill Mode and Feedback | 1/2 | In progress | - |
 | 3. Full Game Mode | 0/? | Not started | - |
 | 4. Stats and Weak Spots | 0/? | Not started | - |

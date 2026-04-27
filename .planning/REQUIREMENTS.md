@@ -15,17 +15,17 @@
 
 ### Strategy Feedback
 
-- [ ] **FEED-01**: User receives immediate correct/incorrect feedback after every decision
-- [ ] **FEED-02**: When incorrect, user sees what the correct move was (e.g. "Correct move: Hit")
+- [x] **FEED-01**: User receives immediate correct/incorrect feedback after every decision
+- [x] **FEED-02**: When incorrect, user sees what the correct move was (e.g. "Correct move: Hit")
 - [ ] **FEED-03**: User sees an explanation of why the correct move is optimal for that specific hand (e.g. "Hit A,7 vs 9 because your soft 18 loses to dealer's likely 19")
 - [ ] **FEED-04**: User sees a basic strategy chart with the current hand's cell highlighted after each decision
 - [x] **FEED-05**: Strategy lookup table matches 6-deck, dealer stands soft 17, double after split rules exactly
 
 ### Game Modes
 
-- [ ] **MODE-01**: User can play in drill mode — see hand + dealer upcard, pick action, get feedback, next hand immediately
+- [x] **MODE-01**: User can play in drill mode — see hand + dealer upcard, pick action, get feedback, next hand immediately
 - [ ] **MODE-02**: User can play in full game mode — hand is played out with dealer reveal, hit sequence, and win/loss/push outcome
-- [ ] **MODE-03**: User can switch between drill mode and full game mode at any time
+- [x] **MODE-03**: User can switch between drill mode and full game mode at any time
 
 ### Stats & Tracking
 
@@ -64,12 +64,12 @@
 | ENG-04 | Phase 1 | Complete |
 | ENG-05 | Phase 1 | Complete (01-01) |
 | FEED-05 | Phase 1 | Complete |
-| FEED-01 | Phase 2 | Pending |
-| FEED-02 | Phase 2 | Pending |
+| FEED-01 | Phase 2 | Complete |
+| FEED-02 | Phase 2 | Complete |
 | FEED-03 | Phase 2 | Pending |
 | FEED-04 | Phase 2 | Pending |
-| MODE-01 | Phase 2 | Pending |
-| MODE-03 | Phase 2 | Pending |
+| MODE-01 | Phase 2 | Complete |
+| MODE-03 | Phase 2 | Complete |
 | MODE-02 | Phase 3 | Pending |
 | STAT-01 | Phase 4 | Pending |
 | STAT-02 | Phase 4 | Pending |
