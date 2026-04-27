@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. Split state is modeled as hands[] with activeHandIndex; split aces enforce no-hit and no-re-split
 **Plans:** 2 plans
 Plans:
-- [ ] 01-01-PLAN.md — Project scaffold, card/deck types, hand computation with tests
+- [x] 01-01-PLAN.md — Project scaffold, card/deck types, hand computation with tests
 - [ ] 01-02-PLAN.md — Strategy lookup table, game state FSM, split modeling with tests
 
 ### Phase 2: Drill Mode and Feedback
@@ -75,7 +75,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Engine and Strategy | 0/2 | Planning complete | - |
+| 1. Engine and Strategy | 1/2 | In progress | - |
 | 2. Drill Mode and Feedback | 0/? | Not started | - |
 | 3. Full Game Mode | 0/? | Not started | - |
 | 4. Stats and Weak Spots | 0/? | Not started | - |

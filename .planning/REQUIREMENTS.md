@@ -7,11 +7,11 @@
 
 ### Game Engine
 
-- [ ] **ENG-01**: User sees a hand dealt from a 6-deck shoe with standard Vegas rules (dealer stands soft 17, double after split)
+- [x] **ENG-01**: User sees a hand dealt from a 6-deck shoe with standard Vegas rules (dealer stands soft 17, double after split)
 - [ ] **ENG-02**: User can hit, stand, double down, or split with buttons that enable/disable contextually (split only on pairs, double only on first two cards)
-- [ ] **ENG-03**: User sees their cards and computed hand total, correctly displaying hard vs soft totals (e.g. "Soft 17" vs "Hard 17")
+- [x] **ENG-03**: User sees their cards and computed hand total, correctly displaying hard vs soft totals (e.g. "Soft 17" vs "Hard 17")
 - [ ] **ENG-04**: User sees the dealer's upcard prominently displayed, with hole card hidden until dealer's turn
-- [ ] **ENG-05**: Natural blackjack (ace + 10-value on first two cards) is detected and resolved before action buttons appear
+- [x] **ENG-05**: Natural blackjack (ace + 10-value on first two cards) is detected and resolved before action buttons appear
 
 ### Strategy Feedback
 
@@ -58,11 +58,11 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ENG-01 | Phase 1 | Pending |
+| ENG-01 | Phase 1 | Complete (01-01) |
 | ENG-02 | Phase 1 | Pending |
-| ENG-03 | Phase 1 | Pending |
+| ENG-03 | Phase 1 | Complete (01-01) |
 | ENG-04 | Phase 1 | Pending |
-| ENG-05 | Phase 1 | Pending |
+| ENG-05 | Phase 1 | Complete (01-01) |
 | FEED-05 | Phase 1 | Pending |
 | FEED-01 | Phase 2 | Pending |
 | FEED-02 | Phase 2 | Pending |
