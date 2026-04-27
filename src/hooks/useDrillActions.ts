@@ -3,6 +3,7 @@ import type { PlayerAction } from '../engine/gameState'
 import { getCorrectAction } from '../engine/strategy'
 import type { Action } from '../engine/strategy'
 import { useDrillStore } from '../store/drillStore'
+import { getExplanation } from '../data/explanations'
 
 function playerActionToStrategyAction(action: PlayerAction): Action {
   switch (action) {
@@ -45,6 +46,7 @@ export function useDrillActions() {
     const correctAction = getCorrectAction(activeHand.cards, dealerUpcard)
     const playerStrategyAction = playerActionToStrategyAction(playerAction)
     const isCorrect = playerStrategyAction === correctAction
+    const explanation = getExplanation(activeHand.cards, dealerUpcard)
 
     const { handsPlayed, correctCount } = useDrillStore.getState()
 
@@ -54,7 +56,7 @@ export function useDrillActions() {
         isCorrect,
         correctAction,
         playerAction,
-        explanation: '',
+        explanation,
       },
       handsPlayed: handsPlayed + 1,
       correctCount: correctCount + (isCorrect ? 1 : 0),

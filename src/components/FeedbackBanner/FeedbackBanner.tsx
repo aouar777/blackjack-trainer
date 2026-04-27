@@ -17,7 +17,7 @@ export function FeedbackBanner() {
     return null
   }
 
-  const { isCorrect, correctAction } = lastFeedback
+  const { isCorrect, correctAction, explanation } = lastFeedback
 
   return (
     <div
@@ -31,6 +31,9 @@ export function FeedbackBanner() {
         <p className="font-semibold text-red-800">
           Incorrect — Correct move: {actionLabel[correctAction]}
         </p>
+      )}
+      {explanation && (
+        <p className="text-sm text-gray-700 mt-2 italic">{explanation}</p>
       )}
       <button
         onClick={dealNext}

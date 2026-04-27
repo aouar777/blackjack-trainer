@@ -5,11 +5,22 @@ import { useDrillActions } from './hooks/useDrillActions'
 import { DrillTable } from './components/DrillTable/DrillTable'
 import { FeedbackBanner } from './components/FeedbackBanner/FeedbackBanner'
 import { ModeToggle } from './components/ModeToggle/ModeToggle'
+import { StrategyChart } from './components/StrategyChart/StrategyChart'
+import { getHighlightKey } from './hooks/useStrategyHighlight'
+import type { HighlightKey } from './hooks/useStrategyHighlight'
 
 function App() {
   const { mode } = useUIStore()
-  const { handsPlayed, correctCount } = useDrillStore()
+  const { handsPlayed, correctCount, drillPhase, gameState } = useDrillStore()
   const { dealNext } = useDrillActions()
+
+  const highlightKey: HighlightKey | null =
+    drillPhase === 'showing_feedback' && gameState
+      ? getHighlightKey(
+          gameState.playerHands[gameState.activeHandIndex].cards,
+          gameState.dealerHand.cards[0]
+        )
+      : null
 
   // Deal the first hand on mount
   useEffect(() => {
@@ -35,6 +46,9 @@ function App() {
           <>
             <DrillTable />
             <FeedbackBanner />
+            <div className="mt-6">
+              <StrategyChart highlight={highlightKey} />
+            </div>
           </>
         ) : (
           <div className="text-center p-8 text-gray-500 border border-gray-200 rounded-lg bg-white">
