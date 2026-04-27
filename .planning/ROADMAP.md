@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 2/2 plans complete
 Plans:
 - [x] 01-01-PLAN.md — Project scaffold, card/deck types, hand computation with tests
-- [ ] 01-02-PLAN.md — Strategy lookup table, game state FSM, split modeling with tests
+- [x] 01-02-PLAN.md — Strategy lookup table, game state FSM, split modeling with tests
 
 ### Phase 2: Drill Mode and Feedback
 **Goal**: Users can drill basic strategy decisions and receive immediate, visual, explained feedback on every hand
@@ -44,7 +44,10 @@ Plans:
   3. User sees an explanation of why the correct move is optimal for that specific hand
   4. User sees a strategy chart with the current hand's cell highlighted after every decision
   5. User can switch between drill mode and full game mode via a toggle
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 02-01-PLAN.md — Install Zustand/Tailwind, create stores and drill loop, build DrillTable + FeedbackBanner + ModeToggle
+- [ ] 02-02-PLAN.md — Explanation engine, strategy highlight hook, StrategyChart component with cell highlighting
 
 ### Phase 3: Full Game Mode
 **Goal**: Users can play a complete blackjack hand from deal through dealer reveal to win/loss/push outcome
@@ -71,11 +74,11 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
-| 2. Drill Mode and Feedback | 0/? | Not started | - |
+| 2. Drill Mode and Feedback | 0/2 | In progress | - |
 | 3. Full Game Mode | 0/? | Not started | - |
 | 4. Stats and Weak Spots | 0/? | Not started | - |
