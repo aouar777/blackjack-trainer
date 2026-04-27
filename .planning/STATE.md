@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-04-27T18:53:00Z"
+last_updated: "2026-04-27T20:57:30Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 4
+  completed_plans: 4
 ---
 
 # Project State
@@ -23,28 +23,28 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 ## Current Position
 
 Phase: 2 of 4 (Drill Mode and Feedback)
-Plan: 1 of ? in current phase
+Plan: 2 of 2 in current phase (phase complete)
 Status: In progress
-Last activity: 2026-04-27 — Completed Plan 02-01 (Tailwind + Zustand drill loop UI)
+Last activity: 2026-04-27 — Completed Plan 02-02 (strategy explanations + chart with cell highlight)
 
-Progress: [███░░░░░░░] 30%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 6 min
-- Total execution time: 18 min
+- Total execution time: 23 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-engine-and-strategy | 2 | 10 min | 5 min |
-| 02-drill-mode-and-feedback | 1 | 8 min | 8 min |
+| 02-drill-mode-and-feedback | 2 | 13 min | 6.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 6 min, 4 min, 8 min
+- Last 5 plans: 6 min, 4 min, 8 min, 5 min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -69,6 +69,9 @@ Recent decisions affecting current work:
 - Plan 02-01: drillStore has no actions — useDrillActions hook updates state externally via useDrillStore.setState()
 - Plan 02-01: Natural-skipping loop in dealNext capped at 100 iterations to guarantee termination
 - Plan 02-01: App.css deleted; all styling via Tailwind classes
+- Plan 02-02: Template dispatch to pairExplanation/softExplanation/hardExplanation functions — avoids 270 static strings
+- Plan 02-02: HighlightKey.playerKey for pairs is single-card value (Ace=11, face=10, pip=parseInt) matching pairs table indexing
+- Plan 02-02: highlightKey is null during awaiting_action phase — no stale highlight while user considers current hand
 
 ### Pending Todos
 
@@ -81,5 +84,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-27
-Stopped at: Completed 02-01-PLAN.md — Tailwind + Zustand drill loop (deal/action/feedback/next-hand) with mode toggle and accuracy counter
+Stopped at: Completed 02-02-PLAN.md — Strategy explanations engine + StrategyChart with cell highlighting; Phase 2 complete
 Resume file: None
