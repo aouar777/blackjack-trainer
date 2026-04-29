@@ -47,7 +47,7 @@ Plans:
 **Plans:** 2/2 plans complete
 Plans:
 - [x] 02-01-PLAN.md — Install Zustand/Tailwind, create stores and drill loop, build DrillTable + FeedbackBanner + ModeToggle
-- [ ] 02-02-PLAN.md — Explanation engine, strategy highlight hook, StrategyChart component with cell highlighting
+- [x] 02-02-PLAN.md — Explanation engine, strategy highlight hook, StrategyChart component with cell highlighting
 
 ### Phase 3: Full Game Mode
 **Goal**: Users can play a complete blackjack hand from deal through dealer reveal to win/loss/push outcome
@@ -60,7 +60,7 @@ Plans:
   4. Split hands play out sequentially; split aces receive exactly one card each
 **Plans:** 3 plans
 Plans:
-- [ ] 03-01-PLAN.md — Engine S17 fix, gameStore, useGameActions hook with FSM tests
+- [x] 03-01-PLAN.md — Engine S17 fix, gameStore, useGameActions hook with FSM tests
 - [ ] 03-02-PLAN.md — GameTable component family (Dealer/Player/Actions/OutcomeBanner/GameFeedbackBanner)
 - [ ] 03-03-PLAN.md — Mode wiring, ModeToggle reset symmetry, App.tsx integration, end-to-end smoke
 
@@ -84,5 +84,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 |-------|----------------|--------|-----------|
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
 | 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
-| 3. Full Game Mode | 0/? | Not started | - |
+| 3. Full Game Mode | 1/3 | In progress | - |
 | 4. Stats and Weak Spots | 0/? | Not started | - |

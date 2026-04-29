@@ -70,7 +70,7 @@
 | FEED-04 | Phase 2 | Complete |
 | MODE-01 | Phase 2 | Complete |
 | MODE-03 | Phase 2 | Complete |
-| MODE-02 | Phase 3 | Pending |
+| MODE-02 | Phase 3 | In progress (03-01 logic layer complete; UI in 03-02/03-03) |
 | STAT-01 | Phase 4 | Pending |
 | STAT-02 | Phase 4 | Pending |
 | STAT-03 | Phase 4 | Pending |

@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: "2026-04-27T19:29:35.679Z"
+status: in_progress
+last_updated: "2026-04-29T10:02:00Z"
 progress:
-  total_phases: 2
+  total_phases: 4
   completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 7
+  completed_plans: 5
 ---
 
 # Project State
@@ -18,16 +18,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 2 — Drill Mode and Feedback
+**Current focus:** Phase 3 — Full Game Mode
 
 ## Current Position
 
-Phase: 2 of 4 (Drill Mode and Feedback)
-Plan: 2 of 2 in current phase (phase complete)
+Phase: 3 of 4 (Full Game Mode)
+Plan: 1 of 3 in current phase (plan complete)
 Status: In progress
-Last activity: 2026-04-27 — Completed Plan 02-02 (strategy explanations + chart with cell highlight)
+Last activity: 2026-04-29 — Completed Plan 03-01 (S17 fix + gameStore + useGameActions hook)
 
-Progress: [█████░░░░░] 50%
+Progress: [███████░░░] 62%
 
 ## Performance Metrics
 
@@ -42,9 +42,10 @@ Progress: [█████░░░░░] 50%
 |-------|-------|-------|----------|
 | 01-engine-and-strategy | 2 | 10 min | 5 min |
 | 02-drill-mode-and-feedback | 2 | 13 min | 6.5 min |
+| 03-full-game-mode | 1 | 5 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 6 min, 4 min, 8 min, 5 min
+- Last 5 plans: 6 min, 4 min, 8 min, 5 min, 5 min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -72,6 +73,11 @@ Recent decisions affecting current work:
 - Plan 02-02: Template dispatch to pairExplanation/softExplanation/hardExplanation functions — avoids 270 static strings
 - Plan 02-02: HighlightKey.playerKey for pairs is single-card value (Ace=11, face=10, pip=parseInt) matching pairs table indexing
 - Plan 02-02: highlightKey is null during awaiting_action phase — no stale highlight while user considers current hand
+- Plan 03-01: S17 fix — while(total<17) replaces broken while(total<17||(total===17&&!isSoft)); removes latent refactor trap
+- Plan 03-01: gameStore separate from drillStore — needs dealer_reveal/dealer_play/outcome/natural states not in drillPhase
+- Plan 03-01: Game mode shows naturals (gamePhase='natural') unlike drill mode which skips them — intentional opposite behavior
+- Plan 03-01: runDealerPlay is private inside useGameActions module, not exposed to consumers
+- Plan 03-01: gameStore.test.ts double cast (as unknown as Record<string, unknown>) required by TypeScript verbatimModuleSyntax strict check
 
 ### Pending Todos
 
@@ -83,6 +89,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-04-27
-Stopped at: Completed 02-02-PLAN.md — Strategy explanations engine + StrategyChart with cell highlighting; Phase 2 complete
+Last session: 2026-04-29
+Stopped at: Completed 03-01-PLAN.md (S17 fix + gameStore + useGameActions hook; 97 tests passing)
 Resume file: None
