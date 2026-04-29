@@ -2,6 +2,7 @@ import { useGameStore } from '../../store/gameStore'
 import { useGameActions } from '../../hooks/useGameActions'
 import type { HandOutcome } from '../../engine/gameState'
 import { Card } from '../Card/Card'
+import { cardId } from '../Card/cardId'
 
 const outcomeLabel: Record<HandOutcome, string> = {
   player_blackjack: 'Blackjack!',
@@ -68,9 +69,9 @@ export function OutcomeBanner() {
             <div className="flex items-center gap-3 flex-wrap">
               <span className="font-semibold text-gray-700 text-sm uppercase tracking-wide">{label}</span>
               <div className="flex items-end [&>*+*]:-ml-4">
-                {hand.cards.map((card, j) => (
+                {hand.cards.map((card) => (
                   <Card
-                    key={`${i}-${j}`}
+                    key={cardId(card)}
                     rank={card.rank}
                     suit={card.suit}
                     size="sm"

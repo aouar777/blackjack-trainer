@@ -4,7 +4,9 @@ import { useDrillActions } from '../../hooks/useDrillActions'
 import { calculateTotal } from '../../engine/hand'
 import { getAvailableActions } from '../../engine/gameState'
 import type { PlayerAction } from '../../engine/gameState'
+import type { Card as CardType } from '../../engine/card'
 import { Card } from '../Card/Card'
+import { cardId } from '../Card/cardId'
 
 function formatTotal(cards: Parameters<typeof calculateTotal>[0]): string {
   const { total, isSoft } = calculateTotal(cards)
@@ -22,10 +24,11 @@ const baseBtn =
 export function DrillTable() {
   const { gameState, drillPhase } = useDrillStore()
   const { submitAction } = useDrillActions()
-  const prevHandCountRef = useRef(0)
+  // Track previous player hand card references to detect newly-added cards
+  const prevCardsRef = useRef<CardType[]>([])
 
   if (!gameState || drillPhase === 'dealing') {
-    prevHandCountRef.current = 0
+    prevCardsRef.current = []
     return (
       <div className="flex items-center justify-center p-8 text-gray-500">
         Dealing...
@@ -41,8 +44,17 @@ export function DrillTable() {
   const canDouble = availableActions.includes('double')
   const canSplit = availableActions.includes('split')
 
-  const prevCount = prevHandCountRef.current
-  prevHandCountRef.current = activeHand.cards.length
+  const prevCards = prevCardsRef.current
+  prevCardsRef.current = activeHand.cards
+
+  // Build map: new card object → stagger index
+  const newCardIndexes = new Map<CardType, number>()
+  let staggerIdx = 0
+  for (const card of activeHand.cards) {
+    if (!prevCards.includes(card)) {
+      newCardIndexes.set(card, staggerIdx++)
+    }
+  }
 
   function handleAction(action: PlayerAction) {
     if (!buttonsDisabled) submitAction(action)
@@ -62,15 +74,19 @@ export function DrillTable() {
       <div className="rounded-xl bg-white p-4 ring-1 ring-gray-200 shadow-sm">
         <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3 tracking-wide">Your hand</h3>
         <div className="flex items-end [&>*+*]:-ml-6 sm:[&>*+*]:-ml-8 mb-2 min-h-[6rem]">
-          {activeHand.cards.map((card, i) => (
-            <Card
-              key={i}
-              rank={card.rank}
-              suit={card.suit}
-              isNew={i >= prevCount}
-              animationDelayMs={Math.max(0, i - prevCount) * 150}
-            />
-          ))}
+          {activeHand.cards.map((card) => {
+            const isNew = newCardIndexes.has(card)
+            const stagger = newCardIndexes.get(card) ?? 0
+            return (
+              <Card
+                key={cardId(card)}
+                rank={card.rank}
+                suit={card.suit}
+                isNew={isNew}
+                animationDelayMs={isNew ? stagger * 150 : 0}
+              />
+            )
+          })}
         </div>
         <p className="text-sm text-gray-600 font-medium">{formatTotal(activeHand.cards)}</p>
       </div>
