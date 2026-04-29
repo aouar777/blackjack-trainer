@@ -168,8 +168,8 @@ export function playerHit(state: GameState): GameState {
     playerHands: updatedHands,
   };
 
-  // Bust: auto-advance to next hand or dealer_turn
-  if (total > 21) {
+  // Bust OR 21: auto-advance — no further player decision possible at 21
+  if (total >= 21) {
     return advanceHand(newState);
   }
 

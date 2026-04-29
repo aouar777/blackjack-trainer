@@ -245,6 +245,46 @@ describe('playerHit', () => {
     expect(result.activeHandIndex).toBe(1); // advanced to second hand
     expect(result.phase).toBe('player_turn');
   });
+
+  it('playerHit auto-advances when total reaches exactly 21 (single hand → dealer_turn)', () => {
+    // 10 + A = soft 21 — hitting soft-20 (A+9) or similar to reach 21 triggers auto-advance
+    // Force next dealt card to be A: shoe[last] = A
+    const state = makeState({
+      shoe: [...createShoe().slice(1), c('A')], // force A dealt next
+      playerHands: [hand([c('10'), c('J')])],   // hard 20 — hitting A pushes to soft 21
+    });
+    const result = playerHit(state);
+    // total = 21 → auto-advance to dealer_turn (no further action possible)
+    expect(result.phase).toBe('dealer_turn');
+    expect(result.playerHands[0].cards).toHaveLength(3);
+  });
+
+  it('playerHit auto-advances when total is 21 with multiple hands (advances to next hand)', () => {
+    // Player hits second card: 10 + A = soft 21 → advance to hand 2
+    const state = makeState({
+      shoe: [...createShoe().slice(1), c('A')],
+      playerHands: [hand([c('10'), c('J')]), hand([c('7'), c('8')])],
+      outcomes: [null, null],
+    });
+    const result = playerHit(state);
+    // total = 21 → advance to the next split hand, not dealer_turn
+    expect(result.activeHandIndex).toBe(1);
+    expect(result.phase).toBe('player_turn');
+  });
+
+  it('split 10s — resulting hand with A dealt reaches 21 auto-advances to dealer_turn', () => {
+    // Simulate post-split where activeHand is hand([10, A]) = soft 21
+    // The 21 case is handled in playerHit via advanceHand
+    // Here we replicate: player is on a split hand that just received an A and totals 21
+    const state = makeState({
+      shoe: [...createShoe().slice(1), c('A')], // next card = A
+      playerHands: [hand([c('10'), c('10')])],  // 10+10=20; hitting yields 20+A=21 soft
+      outcomes: [null],
+    });
+    const result = playerHit(state);
+    // 10+10+A = soft 21 → auto-advance → dealer_turn
+    expect(result.phase).toBe('dealer_turn');
+  });
 });
 
 // ============================================================
