@@ -48,13 +48,13 @@ function buildInitialState(): BankrollStore {
 export const useBankrollStore = create<BankrollStore>()(() => buildInitialState())
 
 // Subscribe and persist on every change (bankroll + settings only; currentBet/handBets are transient)
-if (typeof window !== 'undefined') {
-  useBankrollStore.subscribe((state) => {
-    try {
-      const toSave = { bankroll: state.bankroll, settings: state.settings }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave))
-    } catch {
-      // Quota exceeded or unavailable — silently swallow
-    }
-  })
-}
+// Guard is inside the callback so the subscription is always registered but only writes when window exists
+useBankrollStore.subscribe((state) => {
+  if (typeof window === 'undefined') return
+  try {
+    const toSave = { bankroll: state.bankroll, settings: state.settings }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave))
+  } catch {
+    // Quota exceeded or unavailable — silently swallow
+  }
+})
