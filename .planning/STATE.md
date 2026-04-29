@@ -110,6 +110,7 @@ Recent decisions affecting current work:
 ### Roadmap Evolution
 
 - Phase 5 added: UI polish — real card visuals with suit symbols and dealer reveal animation
+- Phase 4 swapped 2026-04-29: was "Stats and Weak Spots" (STAT-01..04, never planned), now "Bankroll" (BANK-01..04). User decision; PROJECT scope updated to allow virtual bankroll (still no real-money handling).
 
 ### Pending Todos
 
@@ -122,5 +123,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Phase 5 complete; ready for phase verification
-Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-05-SUMMARY.md
+Stopped at: Phase 4 swapped Stats→Bankroll; CONTEXT.md captured — ready to plan
+Resume file: .planning/phases/04-bankroll/04-CONTEXT.md
