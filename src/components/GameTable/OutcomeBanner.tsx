@@ -1,8 +1,12 @@
 import { useGameStore } from '../../store/gameStore'
-import { useGameActions } from '../../hooks/useGameActions'
 import type { HandOutcome } from '../../engine/gameState'
 import { Card } from '../Card/Card'
 import { cardId } from '../Card/cardId'
+
+// NOTE: The "Next Hand" button has been intentionally REMOVED.
+// BetArea (rendered below OutcomeBanner by GameTable) owns the deal trigger now.
+// After a hand resolves (outcome/natural), BetArea shows BetPicker so the user
+// places a new bet before the next deal — per locked decision in 04-03.
 
 const outcomeLabel: Record<HandOutcome, string> = {
   player_blackjack: 'Blackjack!',
@@ -43,7 +47,6 @@ function outcomeRingClass(outcome: HandOutcome): string {
 
 export function OutcomeBanner() {
   const { gameState, gamePhase } = useGameStore()
-  const { dealNext } = useGameActions()
 
   if (gamePhase !== 'outcome' && gamePhase !== 'natural') return null
   if (!gameState) return null
@@ -84,19 +87,6 @@ export function OutcomeBanner() {
           </div>
         )
       })}
-
-      <button
-        onClick={dealNext}
-        className={
-          'mt-2 px-4 py-2 rounded-lg font-semibold bg-gray-800 text-white shadow-sm ' +
-          'transition-all duration-150 ease-out ' +
-          'hover:scale-105 hover:bg-gray-700 hover:shadow-md ' +
-          'active:scale-95 active:shadow-sm ' +
-          'motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100'
-        }
-      >
-        Next Hand
-      </button>
     </div>
   )
 }

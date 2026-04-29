@@ -1,24 +1,16 @@
-import { useEffect } from 'react'
-import { useGameStore } from '../../store/gameStore'
-import { useGameActions } from '../../hooks/useGameActions'
 import { DealerArea } from './DealerArea'
 import { PlayerArea } from './PlayerArea'
 import { ActionButtons } from './ActionButtons'
 import { GameFeedbackBanner } from './GameFeedbackBanner'
 import { OutcomeBanner } from './OutcomeBanner'
+import { BetArea } from '../BetArea/BetArea'
+
+// NOTE: The auto-deal useEffect (previously: if (gamePhase === 'idle') dealNext())
+// has been intentionally REMOVED. BetPicker → "Deal Hand" is the ONLY entry point
+// for dealNext in game mode. Auto-dealing is incompatible with the bet-before-deal
+// flow (locked decision; see RESEARCH.md Pitfall 7 and 04-03 locked_decisions).
 
 export function GameTable() {
-  const { gamePhase } = useGameStore()
-  const { dealNext } = useGameActions()
-
-  // Deal the first hand on mount, but only if we're idle (preserves state when toggling)
-  useEffect(() => {
-    if (gamePhase === 'idle') {
-      dealNext()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   return (
     <div className="flex flex-col gap-4">
       <DealerArea />
@@ -26,6 +18,7 @@ export function GameTable() {
       <ActionButtons />
       <GameFeedbackBanner />
       <OutcomeBanner />
+      <BetArea />
     </div>
   )
 }

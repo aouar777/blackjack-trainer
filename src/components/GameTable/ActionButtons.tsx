@@ -1,6 +1,7 @@
 import { useGameStore } from '../../store/gameStore'
 import { useGameActions } from '../../hooks/useGameActions'
 import { getAvailableActions } from '../../engine/gameState'
+import { useBankrollStore } from '../../store/bankrollStore'
 import type { PlayerAction } from '../../engine/gameState'
 
 const baseBtn =
@@ -26,8 +27,20 @@ export function ActionButtons() {
     ? getAvailableActions(gameState)
     : []
 
-  const canDouble = availableActions.includes('double')
-  const canSplit = availableActions.includes('split')
+  // Bankroll affordability gating (React layer — engine stays pure)
+  // Engine's getAvailableActions is NOT given bankroll. Affordability is a UI concern.
+  // This implements the Bug C extended contract: double/split disabled when engine says
+  // unavailable OR when bankroll is insufficient.
+  const bankroll = useBankrollStore((s) => s.bankroll)
+  const handBets = useBankrollStore((s) => s.handBets)
+  const currentBet = useBankrollStore((s) => s.currentBet)
+  const activeBet = handBets[gameState.activeHandIndex] ?? currentBet ?? 0
+
+  const canAffordDouble = bankroll >= activeBet
+  const canAffordSplit = bankroll >= (currentBet ?? 0)
+
+  const canDouble = availableActions.includes('double') && canAffordDouble
+  const canSplit = availableActions.includes('split') && canAffordSplit
 
   function handleAction(action: PlayerAction) {
     if (isPlayerTurn) {
@@ -54,6 +67,11 @@ export function ActionButtons() {
       <button
         onClick={() => handleAction('double')}
         disabled={!isPlayerTurn || !canDouble}
+        aria-label={
+          !canAffordDouble && availableActions.includes('double')
+            ? 'Not enough bankroll to double'
+            : undefined
+        }
         className={`${baseBtn} bg-amber-500 hover:bg-amber-600`}
       >
         Double
@@ -61,6 +79,11 @@ export function ActionButtons() {
       <button
         onClick={() => handleAction('split')}
         disabled={!isPlayerTurn || !canSplit}
+        aria-label={
+          !canAffordSplit && availableActions.includes('split')
+            ? 'Not enough bankroll to split'
+            : undefined
+        }
         className={`${baseBtn} bg-blue-600 hover:bg-blue-700`}
       >
         Split
