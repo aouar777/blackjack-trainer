@@ -390,6 +390,33 @@ describe('dealerPlay', () => {
     expect(result.dealerHand.cards.length).toBeGreaterThan(2);
     expect(result.phase).toBe('resolving');
   });
+
+  it('dealer stands on hard 17 (10+7) — S17 regression', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('10'), c('7')]), // hard 17
+    });
+    const result = dealerPlay(state);
+    // S17: hard 17 must NOT draw another card
+    expect(result.dealerHand.cards).toHaveLength(2);
+    expect(result.phase).toBe('resolving');
+  });
+
+  it('dealer keeps hitting hard 5 (2+3) until total reaches ≥17', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('2'), c('3')]), // hard 5
+    });
+    const result = dealerPlay(state);
+    const rawTotal = result.dealerHand.cards.reduce((sum, card) => {
+      const v =
+        card.rank === 'A' ? 11 : ['J', 'Q', 'K'].includes(card.rank) ? 10 : parseInt(card.rank);
+      return sum + v;
+    }, 0);
+    // Dealer must have drawn at least one extra card and stopped at ≥17 (or bust)
+    expect(result.dealerHand.cards.length).toBeGreaterThan(2);
+    expect(rawTotal >= 17 || rawTotal > 21).toBe(true);
+  });
 });
 
 // ============================================================

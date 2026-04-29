@@ -265,20 +265,13 @@ export function dealerPlay(state: GameState): GameState {
   let dealerCards = [...state.dealerHand.cards];
   let shoe = state.shoe;
 
-  // S17: dealer hits until hard 17+ (stands on soft 17)
-  let { total, isSoft } = calculateTotal(dealerCards);
-  while (total < 17 || (total === 17 && !isSoft)) {
-    // Must hit
-    if (total < 17) {
-      const { card, remainingShoe } = dealCard(shoe);
-      dealerCards = [...dealerCards, card];
-      shoe = remainingShoe;
-      const result = calculateTotal(dealerCards);
-      total = result.total;
-      isSoft = result.isSoft;
-    } else {
-      break;
-    }
+  // S17: dealer hits while total < 17 (stands on soft 17)
+  let { total } = calculateTotal(dealerCards);
+  while (total < 17) {
+    const { card, remainingShoe } = dealCard(shoe);
+    dealerCards = [...dealerCards, card];
+    shoe = remainingShoe;
+    total = calculateTotal(dealerCards).total;
   }
 
   return {
