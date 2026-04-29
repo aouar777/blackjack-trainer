@@ -8,6 +8,7 @@ import {
   playerSplit,
   dealerPlay,
   resolveOutcomes,
+  getAvailableActions,
 } from '../engine/gameState'
 import type { PlayerAction, GameState } from '../engine/gameState'
 import { getCorrectAction } from '../engine/strategy'
@@ -73,15 +74,27 @@ export function useGameActions() {
 
     const activeHand = gameState.playerHands[gameState.activeHandIndex]
     const dealerUpcard = gameState.dealerHand.cards[0]
-    const correctAction = getCorrectAction(activeHand.cards, dealerUpcard)
+    const rawCorrectAction = getCorrectAction(activeHand.cards, dealerUpcard)
+    const available = getAvailableActions(gameState)
+
+    // Substitute H for D when double is not available (e.g., 3-card hand)
+    // Substitute H for P when split is not available (e.g., already at 4 hands)
+    // getCorrectAction returns the pure strategy action — caller is responsible for availability
+    let effectiveCorrect: Action = rawCorrectAction
+    if (rawCorrectAction === 'D' && !available.includes('double')) {
+      effectiveCorrect = 'H'
+    } else if (rawCorrectAction === 'P' && !available.includes('split')) {
+      effectiveCorrect = 'H'
+    }
+
     const playerStrategyAction = playerActionToStrategyAction(playerAction)
-    const isCorrect = playerStrategyAction === correctAction
+    const isCorrect = playerStrategyAction === effectiveCorrect
     const explanation = getExplanation(activeHand.cards, dealerUpcard)
 
     const feedback: GameFeedback = {
       handIndex: gameState.activeHandIndex,
       isCorrect,
-      correctAction,
+      correctAction: effectiveCorrect,
       playerAction,
       explanation,
     }

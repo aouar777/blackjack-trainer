@@ -162,6 +162,48 @@ describe('useGameActions', () => {
   })
 
   // -------------------------------------------------------------------------
+  // (e) submitAction substitutes H for D when double is unavailable
+  // -------------------------------------------------------------------------
+  it('submitAction substitutes H for D when double unavailable (3-card hand)', () => {
+    // Soft 18 (A+3+4) vs dealer 5: strategy says D, but double is unavailable on a 3-card hand.
+    // Player hits — should be marked CORRECT because effectiveCorrect = H.
+    const gameState = makeState({
+      phase: 'player_turn',
+      // 3-card hand: A+3+4 = soft 18 — no double allowed (getAvailableActions returns [hit,stand])
+      playerHands: [hand([c('A'), c('3'), c('4')])],
+      dealerHand: hand([c('5'), c('Q')]), // upcard = 5 → strategy softTotals[18][5] = D
+      outcomes: [null],
+    })
+    useGameStore.setState({ gamePhase: 'player_turn', gameState })
+
+    const { submitAction } = useGameActions()
+    submitAction('hit')
+
+    const s = useGameStore.getState()
+    // Must be marked correct: hitting is the right substitute for D when double unavailable
+    expect(s.lastFeedback?.isCorrect).toBe(true)
+    expect(s.lastFeedback?.correctAction).toBe('H')
+  })
+
+  it('submitAction marks standing as wrong when double unavailable on 3-card soft 18 vs 5', () => {
+    // Same scenario — standing should be WRONG (H is effective correct, not S)
+    const gameState = makeState({
+      phase: 'player_turn',
+      playerHands: [hand([c('A'), c('3'), c('4')])], // soft 18, 3-card
+      dealerHand: hand([c('5'), c('Q')]),
+      outcomes: [null],
+    })
+    useGameStore.setState({ gamePhase: 'player_turn', gameState })
+
+    const { submitAction } = useGameActions()
+    submitAction('stand')
+
+    const s = useGameStore.getState()
+    expect(s.lastFeedback?.isCorrect).toBe(false)
+    expect(s.lastFeedback?.correctAction).toBe('H')
+  })
+
+  // -------------------------------------------------------------------------
   // dealNext: natural hand sets gamePhase=natural
   // -------------------------------------------------------------------------
   it('dealNext sets gamePhase=natural when afterDeal detects a natural', () => {
