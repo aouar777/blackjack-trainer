@@ -86,6 +86,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
 | 3. Full Game Mode | 3/3 | Complete    | 2026-04-29 |
 | 4. Stats and Weak Spots | 0/? | Not started | - |
+| 5. UI Polish — Card Visuals + Dealer Animation | 1/5 | In progress | - |
 
 ### Phase 5: UI polish — real card visuals with suit symbols and dealer reveal animation
 
@@ -95,7 +96,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 **Plans:** 5 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — Engine refactor (dealerDrawOne / dealerShouldHit), per-card dealer FSM in useGameActions, cancelDealerTimer wired into ModeToggle
+- [x] 05-01-PLAN.md — Engine refactor (dealerDrawOne / dealerShouldHit), per-card dealer FSM in useGameActions, cancelDealerTimer wired into ModeToggle (completed 2026-04-29)
 - [ ] 05-02-PLAN.md — Shared <Card> component + global @keyframes (3D flip, deal-in, banner-slide-in) with reduced-motion override
 - [ ] 05-03-PLAN.md — Game-mode visual integration (DealerArea, PlayerArea, ActionButtons, OutcomeBanner)
 - [ ] 05-04-PLAN.md — Drill-mode visual integration (DrillTable, FeedbackBanner)

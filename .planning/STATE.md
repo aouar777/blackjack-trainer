@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: "2026-04-29T11:03:54.415Z"
+status: in_progress
+last_updated: "2026-04-29T14:19:08Z"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
+  total_phases: 5
+  completed_phases: 4
+  total_plans: 8
+  completed_plans: 8
 ---
 
 # Project State
@@ -18,23 +18,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 3 — Full Game Mode
+**Current focus:** Phase 5 — UI Polish (Plan 01 complete)
 
 ## Current Position
 
-Phase: 3 of 4 (Full Game Mode)
-Plan: 3 of 3 in current phase (phase complete — all plans done)
+Phase: 5 of 5 (UI Polish — Real Card Visuals with Suit Symbols and Dealer Reveal Animation)
+Plan: 1 of 4 in current phase
 Status: In progress
-Last activity: 2026-04-29 — Completed Plan 03-03 (mode integration + smoke; 5 mid-plan bug fixes)
+Last activity: 2026-04-29 — Completed Plan 05-01 (dealer engine refactor + per-card timer loop)
 
-Progress: [█████████░] 87%
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 5.5 min
-- Total execution time: 27 min
+- Total plans completed: 8
+- Average duration: 5.9 min
+- Total execution time: ~47 min
 
 **By Phase:**
 
@@ -43,9 +43,10 @@ Progress: [█████████░] 87%
 | 01-engine-and-strategy | 2 | 10 min | 5 min |
 | 02-drill-mode-and-feedback | 2 | 13 min | 6.5 min |
 | 03-full-game-mode | 3 | ~34 min | ~11 min |
+| 05-ui-polish | 1 (of 4) | ~7 min | ~7 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min, 8 min, 5 min, 5 min, 4 min
+- Last 5 plans: 4 min, 8 min, 5 min, 5 min, 7 min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -85,6 +86,10 @@ Recent decisions affecting current work:
 - Plan 03-03: Bug B: App.tsx effect on `mode` change redeals when target store is empty — fixes drill->game->drill stuck spinner.
 - Plan 03-03: Bug C: useGameActions substitutes 'H' for 'D' when double unavailable; same for 'P'/split. Aligns with Plan 01-02 contract that getCorrectAction returns raw strategy and caller substitutes.
 - Plan 03-03: Bug D (dealer blackjack auto-reveal) confirmed as expected Vegas peek behavior; no code change.
+- Plan 05-01: Module-scoped let dealerTimerId (not useRef) — useGameActions called from multiple components; fresh closures would not share a useRef
+- Plan 05-01: Belt-and-suspenders race protection — ModeToggle calls cancelDealerTimer() AND timer callbacks self-check gamePhase === 'dealer_play'
+- Plan 05-01: DEALER_HIT_DELAY_MS=400 kept for initial reveal pause; DEALER_DRAW_DELAY_MS=600 for between-draws pacing
+- Plan 05-01: prefersReducedMotion() read at call time via window.matchMedia — no React hook needed for JS pacing path
 
 ### Roadmap Evolution
 
@@ -101,5 +106,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Phase 5 context gathered — ready to plan
-Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-CONTEXT.md
+Stopped at: Completed Plan 05-01 (dealer engine refactor + per-card timer loop)
+Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-01-SUMMARY.md
