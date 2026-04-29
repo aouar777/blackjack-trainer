@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-04-29T14:19:08Z"
+last_updated: "2026-04-29T12:27:00Z"
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 9
+  completed_plans: 9
 ---
 
 # Project State
@@ -18,16 +18,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 5 — UI Polish (Plan 01 complete)
+**Current focus:** Phase 5 — UI Polish (Plan 02 complete)
 
 ## Current Position
 
 Phase: 5 of 5 (UI Polish — Real Card Visuals with Suit Symbols and Dealer Reveal Animation)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In progress
-Last activity: 2026-04-29 — Completed Plan 05-01 (dealer engine refactor + per-card timer loop)
+Last activity: 2026-04-29 — Completed Plan 05-02 (shared Card component + CSS animation classes)
 
-Progress: [█████████░] 90%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -43,7 +43,7 @@ Progress: [█████████░] 90%
 | 01-engine-and-strategy | 2 | 10 min | 5 min |
 | 02-drill-mode-and-feedback | 2 | 13 min | 6.5 min |
 | 03-full-game-mode | 3 | ~34 min | ~11 min |
-| 05-ui-polish | 1 (of 4) | ~7 min | ~7 min |
+| 05-ui-polish | 2 (of 4) | ~12 min | ~6 min |
 
 **Recent Trend:**
 - Last 5 plans: 4 min, 8 min, 5 min, 5 min, 7 min
@@ -90,6 +90,11 @@ Recent decisions affecting current work:
 - Plan 05-01: Belt-and-suspenders race protection — ModeToggle calls cancelDealerTimer() AND timer callbacks self-check gamePhase === 'dealer_play'
 - Plan 05-01: DEALER_HIT_DELAY_MS=400 kept for initial reveal pause; DEALER_DRAW_DELAY_MS=600 for between-draws pacing
 - Plan 05-01: prefersReducedMotion() read at call time via window.matchMedia — no React hook needed for JS pacing path
+- Plan 05-02: Pattern B (react-dom/server renderToStaticMarkup) for Card tests — @testing-library/react not installed, no new deps allowed
+- Plan 05-02: No overflow:hidden on card-flip-container — explicit CSS comment guards Safari 3D context requirement
+- Plan 05-02: -webkit-backface-visibility: hidden on both .card-face and .card-back — Safari 3D flip requirement
+- Plan 05-02: animationDelayMs set as inline style (not class) — enables per-card stagger without CSS specificity conflicts
+- Plan 05-02: Card component is purely presentational — zero store reads, no engine logic imports except Suit/Rank types
 
 ### Roadmap Evolution
 
@@ -106,5 +111,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Completed Plan 05-01 (dealer engine refactor + per-card timer loop)
-Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-01-SUMMARY.md
+Stopped at: Completed Plan 05-02 (shared Card component + CSS animation classes)
+Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-02-SUMMARY.md
