@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Engine and Strategy** - Pure TypeScript game engine, deck logic, and verified strategy lookup table — no UI (completed 2026-04-27)
 - [x] **Phase 2: Drill Mode and Feedback** - Complete drill trainer with immediate feedback, strategy chart, and hand highlighting (completed 2026-04-27)
-- [ ] **Phase 3: Full Game Mode** - Casino-style hand play-out with dealer reveal, hit sequence, and win/loss resolution
+- [x] **Phase 3: Full Game Mode** - Casino-style hand play-out with dealer reveal, hit sequence, and win/loss resolution (completed 2026-04-29)
 - [ ] **Phase 4: Stats and Weak Spots** - Persistent session stats, accuracy by hand type, and most-missed hand tracking
 
 ## Phase Details
@@ -58,7 +58,7 @@ Plans:
   2. Win, loss, and push outcomes are displayed clearly before the next hand is dealt
   3. Natural blackjack is resolved immediately without offering action buttons
   4. Split hands play out sequentially; split aces receive exactly one card each
-**Plans:** 3/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [x] 03-01-PLAN.md — Engine S17 fix, gameStore, useGameActions hook with FSM tests
 - [x] 03-02-PLAN.md — GameTable component family (Dealer/Player/Actions/OutcomeBanner/GameFeedbackBanner)
@@ -84,5 +84,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 |-------|----------------|--------|-----------|
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
 | 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
-| 3. Full Game Mode | 3/3 | In Progress|  |
+| 3. Full Game Mode | 3/3 | Complete    | 2026-04-29 |
 | 4. Stats and Weak Spots | 0/? | Not started | - |
