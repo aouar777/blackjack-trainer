@@ -283,6 +283,29 @@ export function dealerPlay(state: GameState): GameState {
   };
 }
 
+/** S17 rule: dealer must draw if total < 17. Stands on soft 17. */
+export function dealerShouldHit(state: GameState): boolean {
+  const { total } = calculateTotal(state.dealerHand.cards);
+  return total < 17;
+}
+
+/**
+ * Deal exactly ONE card to the dealer hand. Does NOT change phase or resolve
+ * outcomes. Caller is responsible for iterating via dealerShouldHit and for
+ * setting dealerHoleCardRevealed at the start of the dealer reveal.
+ */
+export function dealerDrawOne(state: GameState): GameState {
+  const { card, remainingShoe } = dealCard(state.shoe);
+  return {
+    ...state,
+    shoe: remainingShoe,
+    dealerHand: {
+      ...state.dealerHand,
+      cards: [...state.dealerHand.cards, card],
+    },
+  };
+}
+
 /** Compare each player hand to dealer, set outcomes array */
 export function resolveOutcomes(state: GameState): GameState {
   const dealerTotal = calculateTotal(state.dealerHand.cards).total;

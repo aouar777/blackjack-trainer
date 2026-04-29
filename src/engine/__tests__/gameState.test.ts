@@ -12,6 +12,8 @@ import {
   playerSplit,
   dealerPlay,
   resolveOutcomes,
+  dealerShouldHit,
+  dealerDrawOne,
 } from '../gameState';
 import { createShoe } from '../deck';
 
@@ -551,5 +553,75 @@ describe('immutability', () => {
     const originalCount = state.playerHands.length;
     playerSplit(state);
     expect(state.playerHands.length).toBe(originalCount);
+  });
+});
+
+// ============================================================
+// dealerDrawOne and dealerShouldHit
+// ============================================================
+describe('dealerDrawOne and dealerShouldHit', () => {
+  it('dealerShouldHit returns true when total is 16 (9+7)', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('9'), c('7')]), // hard 16
+    });
+    expect(dealerShouldHit(state)).toBe(true);
+  });
+
+  it('dealerShouldHit returns false when total is 17 (hard: 10+7)', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('10'), c('7')]), // hard 17
+    });
+    expect(dealerShouldHit(state)).toBe(false);
+  });
+
+  it('dealerShouldHit returns false when total is 17 (soft: A+6) — S17 stands on soft 17', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('A'), c('6')]), // soft 17
+    });
+    expect(dealerShouldHit(state)).toBe(false);
+  });
+
+  it('dealerShouldHit returns false when total is 21 (A+10)', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('A'), c('10')]), // soft 21
+    });
+    expect(dealerShouldHit(state)).toBe(false);
+  });
+
+  it('dealerDrawOne adds exactly one card to dealerHand and shrinks shoe by 1', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('5'), c('3')]), // 2 cards initially
+    });
+    const beforeHandLength = state.dealerHand.cards.length;
+    const beforeShoeLength = state.shoe.length;
+    const result = dealerDrawOne(state);
+    expect(result.dealerHand.cards.length).toBe(beforeHandLength + 1);
+    expect(result.shoe.length).toBe(beforeShoeLength - 1);
+  });
+
+  it('dealerDrawOne does NOT change phase or dealerHoleCardRevealed', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('5'), c('3')]),
+      dealerHoleCardRevealed: false,
+    });
+    const result = dealerDrawOne(state);
+    expect(result.phase).toBe(state.phase);
+    expect(result.dealerHoleCardRevealed).toBe(state.dealerHoleCardRevealed);
+  });
+
+  it('dealerDrawOne is referentially distinct (immutable update)', () => {
+    const state = makeState({
+      phase: 'dealer_turn',
+      dealerHand: hand([c('5'), c('3')]),
+    });
+    const result = dealerDrawOne(state);
+    expect(result).not.toBe(state);
+    expect(result.dealerHand).not.toBe(state.dealerHand);
   });
 });
