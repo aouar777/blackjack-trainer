@@ -11,12 +11,13 @@ import {
   resolveOutcomes,
   getAvailableActions,
 } from '../engine/gameState'
-import type { PlayerAction, GameState } from '../engine/gameState'
+import type { PlayerAction, GameState, HandOutcome } from '../engine/gameState'
 import { getCorrectAction } from '../engine/strategy'
 import type { Action } from '../engine/strategy'
 import { getExplanation } from '../data/explanations'
 import { useGameStore } from '../store/gameStore'
 import type { GameFeedback } from '../store/gameStore'
+import { useBankrollStore } from '../store/bankrollStore'
 
 // ---------------------------------------------------------------------------
 // Module-scoped timer — NOT useRef.
@@ -42,6 +43,42 @@ function prefersReducedMotion(): boolean {
 
 export const DEALER_HIT_DELAY_MS = 400  // initial reveal pause (existing constant — keep)
 export const DEALER_DRAW_DELAY_MS = 600 // between-draws pacing (new)
+
+// ---------------------------------------------------------------------------
+// Module-scope bankroll helpers
+// These are module-scope mirrors of useBankrollActions for non-React contexts
+// (scheduleNextDraw is module-scope and cannot use hooks). The hook version in
+// useBankrollActions.ts remains the public API for components and dealNext.
+// ---------------------------------------------------------------------------
+
+/** Module-scope mirror of useBankrollActions.deductBetOnDeal */
+function deductBetOnDealModule(): void {
+  const { bankroll, currentBet } = useBankrollStore.getState()
+  if (currentBet == null) return
+  useBankrollStore.setState({ bankroll: bankroll - currentBet, handBets: [currentBet] })
+}
+
+/** Module-scope mirror of useBankrollActions.creditOutcomes (used from scheduleNextDraw) */
+function creditOutcomesModule(outcomes: (HandOutcome | null)[]): void {
+  const { handBets } = useBankrollStore.getState()
+  let credit = 0
+  outcomes.forEach((outcome, i) => {
+    const bet = handBets[i] ?? 0
+    switch (outcome) {
+      case 'player_blackjack': credit += Math.floor(bet * 2.5); break
+      case 'player_win':       credit += bet * 2;               break
+      case 'push':             credit += bet * 1;               break
+      case 'dealer_blackjack':
+      case 'dealer_win':
+      case 'player_bust':
+      case null:               break
+    }
+  })
+  const { bankroll } = useBankrollStore.getState()
+  useBankrollStore.setState({ bankroll: bankroll + credit, currentBet: null, handBets: [] })
+}
+
+// ---------------------------------------------------------------------------
 
 function playerActionToStrategyAction(action: PlayerAction): Action {
   switch (action) {
@@ -76,6 +113,9 @@ function scheduleNextDraw(
 ): void {
   if (!dealerShouldHit(state)) {
     const withOutcomes = resolveOutcomes(state)
+    // Bankroll: credit BEFORE phase flip so any subscriber reading both stores
+    // after the flip sees consistent state (credit first, then outcome phase)
+    creditOutcomesModule(withOutcomes.outcomes)
     useGameStore.setState({
       gamePhase: 'outcome',
       gameState: withOutcomes,
@@ -115,6 +155,10 @@ export function useGameActions() {
         feedbackHistory: [],
         lastFeedback: null,
       })
+      // Bankroll: deduct THEN credit immediately for naturals (no scheduleNextDraw runs)
+      // Both are synchronous so order is deterministic
+      deductBetOnDealModule()
+      creditOutcomesModule(dealt.outcomes)
       return
     }
 
@@ -124,6 +168,8 @@ export function useGameActions() {
       feedbackHistory: [],
       lastFeedback: null,
     })
+    // Bankroll: deduct on deal; credit fires later in scheduleNextDraw resolve branch
+    deductBetOnDealModule()
   }
 
   function submitAction(playerAction: PlayerAction) {
@@ -135,13 +181,17 @@ export function useGameActions() {
     const rawCorrectAction = getCorrectAction(activeHand.cards, dealerUpcard)
     const available = getAvailableActions(gameState)
 
-    // Substitute H for D when double is not available (e.g., 3-card hand)
-    // Substitute H for P when split is not available (e.g., already at 4 hands)
+    // Substitute H for D when double is not available (e.g., 3-card hand) OR bankroll insufficient
+    // Substitute H for P when split is not available (e.g., already at 4 hands) OR bankroll insufficient
     // getCorrectAction returns the pure strategy action — caller is responsible for availability
+    // Extended from Bug C contract: affordability is a third reason for unavailability
+    const { bankroll, handBets, currentBet } = useBankrollStore.getState()
+    const activeBet = handBets[gameState.activeHandIndex] ?? currentBet ?? 0
+
     let effectiveCorrect: Action = rawCorrectAction
-    if (rawCorrectAction === 'D' && !available.includes('double')) {
+    if (rawCorrectAction === 'D' && (!available.includes('double') || bankroll < activeBet)) {
       effectiveCorrect = 'H'
-    } else if (rawCorrectAction === 'P' && !available.includes('split')) {
+    } else if (rawCorrectAction === 'P' && (!available.includes('split') || bankroll < (currentBet ?? 0))) {
       effectiveCorrect = 'H'
     }
 
@@ -162,8 +212,29 @@ export function useGameActions() {
     switch (playerAction) {
       case 'hit':    newEngineState = playerHit(gameState);    break
       case 'stand':  newEngineState = playerStand(gameState);  break
-      case 'double': newEngineState = playerDouble(gameState); break
-      case 'split':  newEngineState = playerSplit(gameState);  break
+      case 'double':
+        newEngineState = playerDouble(gameState)
+        // Per-hand bet tracking: double the active hand's bet AND deduct matching amount
+        {
+          const { bankroll: br, handBets: hb } = useBankrollStore.getState()
+          const idx = gameState.activeHandIndex
+          const originalBet = hb[idx] ?? 0
+          const newHandBets = hb.map((b, i) => (i === idx ? b * 2 : b))
+          useBankrollStore.setState({ bankroll: br - originalBet, handBets: newHandBets })
+        }
+        break
+      case 'split':
+        newEngineState = playerSplit(gameState)
+        // Insert second bet at activeHandIndex+1 to mirror engine's hand insertion
+        {
+          const { bankroll: br, handBets: hb, currentBet: cb } = useBankrollStore.getState()
+          if (cb != null) {
+            const idx = gameState.activeHandIndex
+            const newHandBets = [...hb.slice(0, idx + 1), cb, ...hb.slice(idx + 1)]
+            useBankrollStore.setState({ bankroll: br - cb, handBets: newHandBets })
+          }
+        }
+        break
     }
 
     const updatedHistory = [...feedbackHistory, feedback]
