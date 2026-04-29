@@ -101,5 +101,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Phase 3 complete; ready to verify phase goal
-Resume file: None
+Stopped at: Phase 5 context gathered — ready to plan
+Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-CONTEXT.md
