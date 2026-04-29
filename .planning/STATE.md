@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-04-29T15:10:32.157Z"
+last_updated: "2026-04-29T15:23:18Z"
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # Project State
@@ -18,14 +18,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 4 — Bankroll (Plan 2 of N complete)
+**Current focus:** Phase 4 — Bankroll (Plan 3 of N complete)
 
 ## Current Position
 
-Phase: 4 of 5 (Bankroll — Engine Wiring)
-Plan: 2 of N in current phase
+Phase: 4 of 5 (Bankroll — UI Surface)
+Plan: 3 of N in current phase
 Status: In Progress
-Last activity: 2026-04-29 — Completed Plan 04-02 (bankroll wired into useGameActions + ModeToggle + 15 integration tests)
+Last activity: 2026-04-29 — Completed Plan 04-03 (bankroll UI: BetPicker, BustScreen, BetArea, BankrollChip, SettingsPanel; auto-deal removed; 188 tests pass)
 
 Progress: [██████████] 100%
 
@@ -52,6 +52,7 @@ Progress: [██████████] 100%
 *Updated after each plan completion*
 | Phase 05 P04 | 2 | 2 tasks | 2 files |
 | Phase 04-bankroll P02 | 5min | 3 tasks | 3 files |
+| Phase 04-bankroll P03 | 10min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -114,6 +115,10 @@ Recent decisions affecting current work:
 - [Phase 04-bankroll]: Module-scope bankroll helpers in useGameActions mirror hook functions for non-React contexts (scheduleNextDraw)
 - [Phase 04-bankroll]: creditOutcomes called BEFORE gameStore.setState in scheduleNextDraw to ensure subscriber consistency
 - [Phase 04-bankroll]: Mode-switch forfeits in-flight bet: ModeToggle clears currentBet+handBets, bankroll stays deducted (casino-realistic, no exit exploit)
+- Plan 04-03: validateBet exported as pure helper from BetPicker for direct unit testing — Zustand v5 SSR getInitialState() prevents dynamic setState from affecting renderToStaticMarkup
+- Plan 04-03: BustScreen direct single-click reset (recovery); SettingsPanel 3-second armed double-confirm (destructive) — same action, different contexts, different patterns
+- Plan 04-03: SettingsPanel fields autosave on blur via updateSettings (no Save button) — simpler UX per plan guidance
+- Plan 04-03: Gear icon visible in both drill and game modes — user may configure bankroll settings before switching modes
 
 ### Roadmap Evolution
 
@@ -131,5 +136,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Completed 04-02-PLAN.md (bankroll wiring into useGameActions + ModeToggle + integration tests)
-Resume file: .planning/phases/04-bankroll/04-02-SUMMARY.md
+Stopped at: Completed 04-03-PLAN.md (bankroll UI surface: BetPicker/BustScreen/BetArea/BankrollChip/SettingsPanel + wiring + 188 tests)
+Resume file: .planning/phases/04-bankroll/04-03-SUMMARY.md
