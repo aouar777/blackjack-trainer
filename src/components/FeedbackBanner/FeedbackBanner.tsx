@@ -21,7 +21,7 @@ export function FeedbackBanner() {
 
   return (
     <div
-      className={`rounded-lg p-4 text-lg ${
+      className={`rounded-xl p-4 text-lg banner-slide-in ${
         isCorrect ? 'bg-green-100 border border-green-300' : 'bg-red-100 border border-red-300'
       }`}
     >

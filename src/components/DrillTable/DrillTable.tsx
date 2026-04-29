@@ -1,19 +1,31 @@
+import { useRef } from 'react'
 import { useDrillStore } from '../../store/drillStore'
 import { useDrillActions } from '../../hooks/useDrillActions'
 import { calculateTotal } from '../../engine/hand'
 import { getAvailableActions } from '../../engine/gameState'
 import type { PlayerAction } from '../../engine/gameState'
+import { Card } from '../Card/Card'
 
 function formatTotal(cards: Parameters<typeof calculateTotal>[0]): string {
   const { total, isSoft } = calculateTotal(cards)
   return isSoft ? `Soft ${total}` : `Hard ${total}`
 }
 
+const baseBtn =
+  'px-4 py-2 rounded-lg font-semibold text-white shadow-sm ' +
+  'transition-all duration-150 ease-out ' +
+  'hover:scale-105 hover:shadow-md ' +
+  'active:scale-95 active:shadow-sm ' +
+  'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none disabled:shadow-none ' +
+  'motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100'
+
 export function DrillTable() {
   const { gameState, drillPhase } = useDrillStore()
   const { submitAction } = useDrillActions()
+  const prevHandCountRef = useRef(0)
 
   if (!gameState || drillPhase === 'dealing') {
+    prevHandCountRef.current = 0
     return (
       <div className="flex items-center justify-center p-8 text-gray-500">
         Dealing...
@@ -29,35 +41,35 @@ export function DrillTable() {
   const canDouble = availableActions.includes('double')
   const canSplit = availableActions.includes('split')
 
+  const prevCount = prevHandCountRef.current
+  prevHandCountRef.current = activeHand.cards.length
+
   function handleAction(action: PlayerAction) {
-    if (!buttonsDisabled) {
-      submitAction(action)
-    }
+    if (!buttonsDisabled) submitAction(action)
   }
 
   return (
     <div className="flex flex-col gap-4">
       {/* Dealer upcard */}
-      <div className="border border-gray-300 rounded-lg p-4 bg-white">
-        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-2">Dealer shows</h3>
-        <div className="flex gap-2">
-          <span className="inline-block border border-gray-400 rounded px-3 py-2 bg-gray-50 font-mono text-lg">
-            {dealerUpcard.rank} {dealerUpcard.suit}
-          </span>
+      <div className="rounded-xl bg-white p-4 ring-1 ring-gray-200 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3 tracking-wide">Dealer shows</h3>
+        <div className="flex items-end min-h-[6rem]">
+          <Card rank={dealerUpcard.rank} suit={dealerUpcard.suit} />
         </div>
       </div>
 
       {/* Player hand */}
-      <div className="border border-gray-300 rounded-lg p-4 bg-white">
-        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-2">Your hand</h3>
-        <div className="flex gap-2 flex-wrap mb-2">
+      <div className="rounded-xl bg-white p-4 ring-1 ring-gray-200 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3 tracking-wide">Your hand</h3>
+        <div className="flex items-end [&>*+*]:-ml-6 sm:[&>*+*]:-ml-8 mb-2 min-h-[6rem]">
           {activeHand.cards.map((card, i) => (
-            <span
+            <Card
               key={i}
-              className="inline-block border border-gray-400 rounded px-3 py-2 bg-gray-50 font-mono text-lg"
-            >
-              {card.rank} {card.suit}
-            </span>
+              rank={card.rank}
+              suit={card.suit}
+              isNew={i >= prevCount}
+              animationDelayMs={Math.max(0, i - prevCount) * 150}
+            />
           ))}
         </div>
         <p className="text-sm text-gray-600 font-medium">{formatTotal(activeHand.cards)}</p>
@@ -68,28 +80,28 @@ export function DrillTable() {
         <button
           onClick={() => handleAction('hit')}
           disabled={buttonsDisabled}
-          className="px-4 py-2 rounded font-semibold bg-red-500 text-white hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          className={`${baseBtn} bg-red-500 hover:bg-red-600`}
         >
           Hit
         </button>
         <button
           onClick={() => handleAction('stand')}
           disabled={buttonsDisabled}
-          className="px-4 py-2 rounded font-semibold bg-green-500 text-white hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          className={`${baseBtn} bg-green-600 hover:bg-green-700`}
         >
           Stand
         </button>
         <button
           onClick={() => handleAction('double')}
           disabled={buttonsDisabled || !canDouble}
-          className="px-4 py-2 rounded font-semibold bg-yellow-500 text-white hover:bg-yellow-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          className={`${baseBtn} bg-amber-500 hover:bg-amber-600`}
         >
           Double
         </button>
         <button
           onClick={() => handleAction('split')}
           disabled={buttonsDisabled || !canSplit}
-          className="px-4 py-2 rounded font-semibold bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          className={`${baseBtn} bg-blue-600 hover:bg-blue-700`}
         >
           Split
         </button>
