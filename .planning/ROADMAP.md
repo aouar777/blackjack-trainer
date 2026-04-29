@@ -73,7 +73,12 @@ Plans:
   2. Before each game-mode hand, user picks a bet amount; bankroll deducts the bet on deal and credits the result on resolve (1:1 win, 3:2 on blackjack, 2x stake on doubles, push returns the bet)
   3. Bankroll persists across browser sessions via localStorage; closing and reopening the app shows the same balance
   4. User can reset bankroll back to the configured starting value via a clear UI affordance with confirmation
-**Plans**: TBD
+**Plans:** 4 plans
+Plans:
+- [ ] 04-01-PLAN.md — bankrollStore + useBankrollActions (data layer + payout math + localStorage persistence + tests)
+- [ ] 04-02-PLAN.md — useGameActions integration: deduct on deal, credit on resolve, double/split tracking, mode-switch forfeit
+- [ ] 04-03-PLAN.md — UI surface: BetPicker, BustScreen, BetArea, BankrollChip, SettingsPanel; ActionButtons affordability gating
+- [ ] 04-04-PLAN.md — Final automated audits + human-verify smoke (BANK-01..04 end-to-end)
 
 ## Progress
 
@@ -85,7 +90,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
 | 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
 | 3. Full Game Mode | 3/3 | Complete    | 2026-04-29 |
-| 4. Bankroll | 0/? | Not started | - |
+| 4. Bankroll | 0/4 | Not started | - |
 | 5. UI Polish — Card Visuals + Dealer Animation | 5/5 | Complete    | 2026-04-29 |
 
 ### Phase 5: UI polish — real card visuals with suit symbols and dealer reveal animation
