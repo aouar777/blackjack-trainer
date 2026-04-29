@@ -1,1 +1,68 @@
 @import "tailwindcss";
+
+/* === Phase 5: Card 3D flip + deal-in animations === */
+
+.card-flip-container {
+  perspective: 800px;
+  /* MUST NOT set overflow: hidden — would flatten 3D context */
+}
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-flip-inner.is-face-down {
+  transform: rotateY(180deg);
+}
+.card-face,
+.card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 0.75rem; /* matches rounded-xl on inner faces */
+}
+.card-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes card-deal-in {
+  from {
+    transform: translate(60px, -40px) rotate(5deg);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+}
+.card-deal-in {
+  animation: card-deal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes banner-slide-in {
+  from {
+    transform: translateY(16px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.banner-slide-in {
+  animation: banner-slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Reduced-motion: collapse all Phase 5 animations to instant */
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-inner {
+    transition: none;
+  }
+  .card-deal-in,
+  .banner-slide-in {
+    animation: none;
+  }
+}
