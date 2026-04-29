@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-04-29T12:32:03.210Z"
+last_updated: "2026-04-29T13:00:00.000Z"
 progress:
-  total_phases: 4
-  completed_phases: 3
-  total_plans: 12
-  completed_plans: 10
+  total_phases: 5
+  completed_phases: 4
+  total_plans: 13
+  completed_plans: 11
 ---
 
 # Project State
@@ -18,14 +18,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 5 — UI Polish (all 4 plans complete)
+**Current focus:** Phase 5 — UI Polish (all 5 plans complete)
 
 ## Current Position
 
 Phase: 5 of 5 (UI Polish — Real Card Visuals with Suit Symbols and Dealer Reveal Animation)
-Plan: 4 of 4 in current phase
+Plan: 5 of 5 in current phase
 Status: Complete
-Last activity: 2026-04-29 — Completed Plan 05-04 (drill mode polish — shared Card + banner-slide-in)
+Last activity: 2026-04-29 — Completed Plan 05-05 (UI polish smoke + 2 mid-plan fix iterations for React keys + StrictMode safety)
 
 Progress: [██████████] 100%
 
@@ -103,6 +103,9 @@ Recent decisions affecting current work:
 - [Phase 05]: prevHandCountRef resets to 0 on dealing-state early return so new hand cards all animate in
 - [Phase 05]: Drill mode uses ring-1 ring-gray-200 (inactive styling) not active-hand glow ring — single hand, no split in drill
 - [Phase 05]: baseBtn constant in DrillTable matches game-mode polish — hover:scale-105, active:scale-95, motion-reduce overrides
+- Plan 05-05: Card React keys MUST be stable per Card object — use cardId WeakMap helper. Positional keys (key={i}) cause React to reuse components and break per-card mount animations.
+- Plan 05-05: Component refs that derive from props (e.g. prevCardsRef tracking previous cards array) MUST be mutated in useEffect, never during render. StrictMode's double-render-invocation pollutes the value otherwise.
+- Plan 05-05: Visual smoke testing required two iterations — Phase 5 polish was UX-blind to React-internals concerns until live testing surfaced them.
 
 ### Roadmap Evolution
 
@@ -119,5 +122,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Completed Plan 05-04 (drill mode polish — shared Card + banner-slide-in)
-Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-04-SUMMARY.md
+Stopped at: Phase 5 complete; ready for phase verification
+Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-05-SUMMARY.md
