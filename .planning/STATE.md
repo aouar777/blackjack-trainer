@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-04-29T10:10:00Z"
+last_updated: "2026-04-29T12:00:00Z"
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -23,11 +23,11 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 ## Current Position
 
 Phase: 3 of 4 (Full Game Mode)
-Plan: 2 of 3 in current phase (plan complete)
+Plan: 3 of 3 in current phase (phase complete — all plans done)
 Status: In progress
-Last activity: 2026-04-29 — Completed Plan 03-02 (GameTable UI layer — DealerArea, PlayerArea, ActionButtons, GameFeedbackBanner, OutcomeBanner, GameTable)
+Last activity: 2026-04-29 — Completed Plan 03-03 (mode integration + smoke; 5 mid-plan bug fixes)
 
-Progress: [████████░░] 75%
+Progress: [█████████░] 87%
 
 ## Performance Metrics
 
@@ -42,7 +42,7 @@ Progress: [████████░░] 75%
 |-------|-------|-------|----------|
 | 01-engine-and-strategy | 2 | 10 min | 5 min |
 | 02-drill-mode-and-feedback | 2 | 13 min | 6.5 min |
-| 03-full-game-mode | 2 | 9 min | 4.5 min |
+| 03-full-game-mode | 3 | ~34 min | ~11 min |
 
 **Recent Trend:**
 - Last 5 plans: 4 min, 8 min, 5 min, 5 min, 4 min
@@ -81,6 +81,10 @@ Recent decisions affecting current work:
 - Plan 03-02: ActionButtons returns null during idle/outcome/natural; renders disabled during dealer_reveal/dealer_play — layout preserved
 - Plan 03-02: GameFeedbackBanner has no Next Hand button — OutcomeBanner owns that responsibility (single responsibility)
 - Plan 03-02: GameTable useEffect checks gamePhase === 'idle' before calling dealNext — safe for future mode-toggle re-mounts
+- Plan 03-03: Bug A: playerHit auto-advances on total >= 21 (was > 21). Covers stuck-21 scenarios in normal play and after split.
+- Plan 03-03: Bug B: App.tsx effect on `mode` change redeals when target store is empty — fixes drill->game->drill stuck spinner.
+- Plan 03-03: Bug C: useGameActions substitutes 'H' for 'D' when double unavailable; same for 'P'/split. Aligns with Plan 01-02 contract that getCorrectAction returns raw strategy and caller substitutes.
+- Plan 03-03: Bug D (dealer blackjack auto-reveal) confirmed as expected Vegas peek behavior; no code change.
 
 ### Pending Todos
 
@@ -93,5 +97,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Completed 03-02-PLAN.md (GameTable UI layer; 6 files created; 97 tests passing)
+Stopped at: Phase 3 complete; ready to verify phase goal
 Resume file: None
