@@ -93,7 +93,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 **Goal:** Deliver minimalist modern card visuals with suit glyphs, 3D dealer hole-card reveal, per-card dealer hit pacing, fanned hands, polished buttons, and outcome slide-in — matching CONTEXT.md locked decisions across both drill and game modes
 **Requirements**: None (CONTEXT.md-driven phase, no new functional requirements)
 **Depends on:** Phase 4
-**Plans:** 5/5 plans executed
+**Plans:** 5/5 plans complete
 
 Plans:
 - [x] 05-01-PLAN.md — Engine refactor (dealerDrawOne / dealerShouldHit), per-card dealer FSM in useGameActions, cancelDealerTimer wired into ModeToggle (completed 2026-04-29)
