@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import { useGameStore } from '../../store/gameStore'
 import { calculateTotal } from '../../engine/hand'
 import type { Card as CardType } from '../../engine/card'
@@ -15,16 +15,21 @@ export function PlayerArea() {
   // Per-hand previous card references for isNew detection
   const prevHandCardsRef = useRef<CardType[][]>([])
 
+  // READ-ONLY during render — safe under StrictMode (no mutation here)
+  const prevHandCards = prevHandCardsRef.current
+
+  // Update ref AFTER commit so StrictMode double-invocations both see the same prev value
+  useEffect(() => {
+    prevHandCardsRef.current = gameState ? gameState.playerHands.map((h) => h.cards) : []
+  })
+
   if (!gameState) {
-    prevHandCardsRef.current = []
     return null
   }
 
   const { playerHands, activeHandIndex } = gameState
   const multipleHands = playerHands.length > 1
   const isPlayerTurn = gamePhase === 'player_turn'
-  const prevHandCards = prevHandCardsRef.current
-  prevHandCardsRef.current = playerHands.map((h) => h.cards)
 
   return (
     <div className="flex flex-col gap-3">

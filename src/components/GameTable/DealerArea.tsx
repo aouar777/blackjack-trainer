@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import { useGameStore } from '../../store/gameStore'
 import { calculateTotal } from '../../engine/hand'
 import type { Card as CardType } from '../../engine/card'
@@ -15,15 +15,20 @@ export function DealerArea() {
   // Track previous card references to detect newly-added cards
   const prevCardsRef = useRef<CardType[]>([])
 
+  // READ-ONLY during render — safe under StrictMode (no mutation here)
+  const prevCards = prevCardsRef.current
+
+  // Update ref AFTER commit so StrictMode double-invocations both see the same prev value
+  useEffect(() => {
+    prevCardsRef.current = gameState ? gameState.dealerHand.cards : []
+  })
+
   if (!gameState) {
-    prevCardsRef.current = []
     return null
   }
 
   const { dealerHand } = gameState
   const holeRevealed = gameState.dealerHoleCardRevealed
-  const prevCards = prevCardsRef.current
-  prevCardsRef.current = dealerHand.cards
 
   // Build a map from new card object → stagger index (cards not seen in prev render)
   const newCardIndexes = new Map<CardType, number>()

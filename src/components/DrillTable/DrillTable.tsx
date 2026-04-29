@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import { useDrillStore } from '../../store/drillStore'
 import { useDrillActions } from '../../hooks/useDrillActions'
 import { calculateTotal } from '../../engine/hand'
@@ -27,8 +27,19 @@ export function DrillTable() {
   // Track previous player hand card references to detect newly-added cards
   const prevCardsRef = useRef<CardType[]>([])
 
+  // READ-ONLY during render — safe under StrictMode (no mutation here)
+  const prevCards = prevCardsRef.current
+
+  // Update ref AFTER commit so StrictMode double-invocations both see the same prev value
+  // Hooks must be called unconditionally, so this is placed before the early return
+  const activeCards = gameState && drillPhase !== 'dealing'
+    ? gameState.playerHands[gameState.activeHandIndex].cards
+    : null
+  useEffect(() => {
+    prevCardsRef.current = activeCards ?? []
+  })
+
   if (!gameState || drillPhase === 'dealing') {
-    prevCardsRef.current = []
     return (
       <div className="flex items-center justify-center p-8 text-gray-500">
         Dealing...
@@ -43,9 +54,6 @@ export function DrillTable() {
 
   const canDouble = availableActions.includes('double')
   const canSplit = availableActions.includes('split')
-
-  const prevCards = prevCardsRef.current
-  prevCardsRef.current = activeHand.cards
 
   // Build map: new card object → stagger index
   const newCardIndexes = new Map<CardType, number>()
