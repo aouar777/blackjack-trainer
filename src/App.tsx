@@ -15,7 +15,7 @@ function App() {
   const { mode } = useUIStore()
   const { handsPlayed, correctCount, drillPhase, gameState } = useDrillStore()
   const { gameState: gameModeState, lastFeedback: gameModeFeedback } = useGameStore()
-  const { dealNext } = useDrillActions()
+  const drillActions = useDrillActions()
 
   const highlightKey: HighlightKey | null = (() => {
     if (mode === 'drill') {
@@ -37,11 +37,24 @@ function App() {
     return null
   })()
 
-  // Deal the first hand on mount
+  // On initial mount, deal the first drill hand
   useEffect(() => {
-    dealNext()
+    drillActions.dealNext()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // When entering drill mode after a reset (mode switch), re-deal if the drill store is blank.
+  // Read live store state (not closure) to avoid double-dealing on initial mount.
+  // Game mode is handled by GameTable's own idle-guard useEffect on remount.
+  useEffect(() => {
+    if (mode === 'drill') {
+      const { drillPhase: livePhase, gameState: liveGs } = useDrillStore.getState()
+      if (livePhase === 'dealing' && !liveGs) {
+        drillActions.dealNext()
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode])
 
   const pct = handsPlayed === 0 ? '0' : Math.round((correctCount / handsPlayed) * 100).toString()
 
