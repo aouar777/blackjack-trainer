@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-04-29T13:35:55.795Z"
+last_updated: "2026-04-29T15:10:32.157Z"
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 4
-  total_plans: 12
-  completed_plans: 12
+  total_plans: 16
+  completed_plans: 14
 ---
 
 # Project State
@@ -18,14 +18,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 4 — Bankroll (Plan 1 of N complete)
+**Current focus:** Phase 4 — Bankroll (Plan 2 of N complete)
 
 ## Current Position
 
-Phase: 4 of 5 (Bankroll — Data Layer)
-Plan: 1 of N in current phase
+Phase: 4 of 5 (Bankroll — Engine Wiring)
+Plan: 2 of N in current phase
 Status: In Progress
-Last activity: 2026-04-29 — Completed Plan 04-01 (bankrollStore + useBankrollActions + 31 unit tests)
+Last activity: 2026-04-29 — Completed Plan 04-02 (bankroll wired into useGameActions + ModeToggle + 15 integration tests)
 
 Progress: [██████████] 100%
 
@@ -51,6 +51,7 @@ Progress: [██████████] 100%
 
 *Updated after each plan completion*
 | Phase 05 P04 | 2 | 2 tasks | 2 files |
+| Phase 04-bankroll P02 | 5min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,9 @@ Recent decisions affecting current work:
 - Plan 04-01: Money as whole-dollar integers; Math.round on bet input, Math.floor on player_blackjack 3:2 payout (Math.floor(bet*2.5))
 - Plan 04-01: deductSplitBet inserts at activeHandIndex+1 NOT appended — mirrors engine playerSplit insertion logic (gameState.ts lines 226-235)
 - Plan 04-01: currentBet and handBets NOT persisted to localStorage — transient in-flight state; browser-refresh-mid-hand = forfeit (accepted limitation)
+- [Phase 04-bankroll]: Module-scope bankroll helpers in useGameActions mirror hook functions for non-React contexts (scheduleNextDraw)
+- [Phase 04-bankroll]: creditOutcomes called BEFORE gameStore.setState in scheduleNextDraw to ensure subscriber consistency
+- [Phase 04-bankroll]: Mode-switch forfeits in-flight bet: ModeToggle clears currentBet+handBets, bankroll stays deducted (casino-realistic, no exit exploit)
 
 ### Roadmap Evolution
 
@@ -127,5 +131,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Completed 04-01-PLAN.md (bankrollStore + useBankrollActions + tests)
-Resume file: .planning/phases/04-bankroll/04-01-SUMMARY.md
+Stopped at: Completed 04-02-PLAN.md (bankroll wiring into useGameActions + ModeToggle + integration tests)
+Resume file: .planning/phases/04-bankroll/04-02-SUMMARY.md
