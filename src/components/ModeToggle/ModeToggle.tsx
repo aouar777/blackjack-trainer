@@ -1,5 +1,6 @@
 import { useUIStore } from '../../store/uiStore'
 import { useDrillStore } from '../../store/drillStore'
+import { useGameStore } from '../../store/gameStore'
 
 export function ModeToggle() {
   const { mode } = useUIStore()
@@ -10,6 +11,13 @@ export function ModeToggle() {
     useDrillStore.setState({
       drillPhase: 'dealing',
       gameState: null,
+      lastFeedback: null,
+    })
+    // Reset game state symmetrically on every mode switch (research Pitfall #7)
+    useGameStore.setState({
+      gamePhase: 'idle',
+      gameState: null,
+      feedbackHistory: [],
       lastFeedback: null,
     })
   }
