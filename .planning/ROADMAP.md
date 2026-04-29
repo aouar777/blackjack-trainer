@@ -58,11 +58,11 @@ Plans:
   2. Win, loss, and push outcomes are displayed clearly before the next hand is dealt
   3. Natural blackjack is resolved immediately without offering action buttons
   4. Split hands play out sequentially; split aces receive exactly one card each
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans executed
 Plans:
 - [x] 03-01-PLAN.md — Engine S17 fix, gameStore, useGameActions hook with FSM tests
-- [ ] 03-02-PLAN.md — GameTable component family (Dealer/Player/Actions/OutcomeBanner/GameFeedbackBanner)
-- [ ] 03-03-PLAN.md — Mode wiring, ModeToggle reset symmetry, App.tsx integration, end-to-end smoke
+- [x] 03-02-PLAN.md — GameTable component family (Dealer/Player/Actions/OutcomeBanner/GameFeedbackBanner)
+- [x] 03-03-PLAN.md — Mode wiring, ModeToggle reset symmetry, App.tsx integration, end-to-end smoke
 
 ### Phase 4: Stats and Weak Spots
 **Goal**: Users can see their accuracy trends and identify which hands they get wrong most often, across sessions
@@ -84,5 +84,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 |-------|----------------|--------|-----------|
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
 | 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
-| 3. Full Game Mode | 2/3 | In Progress|  |
+| 3. Full Game Mode | 3/3 | In Progress|  |
 | 4. Stats and Weak Spots | 0/? | Not started | - |
