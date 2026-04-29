@@ -89,10 +89,14 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 ### Phase 5: UI polish — real card visuals with suit symbols and dealer reveal animation
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** Deliver minimalist modern card visuals with suit glyphs, 3D dealer hole-card reveal, per-card dealer hit pacing, fanned hands, polished buttons, and outcome slide-in — matching CONTEXT.md locked decisions across both drill and game modes
+**Requirements**: None (CONTEXT.md-driven phase, no new functional requirements)
 **Depends on:** Phase 4
-**Plans:** 0 plans
+**Plans:** 5 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 5 to break down)
+- [ ] 05-01-PLAN.md — Engine refactor (dealerDrawOne / dealerShouldHit), per-card dealer FSM in useGameActions, cancelDealerTimer wired into ModeToggle
+- [ ] 05-02-PLAN.md — Shared <Card> component + global @keyframes (3D flip, deal-in, banner-slide-in) with reduced-motion override
+- [ ] 05-03-PLAN.md — Game-mode visual integration (DealerArea, PlayerArea, ActionButtons, OutcomeBanner)
+- [ ] 05-04-PLAN.md — Drill-mode visual integration (DrillTable, FeedbackBanner)
+- [ ] 05-05-PLAN.md — Final automated audits + human-verify checkpoint (animations are taste-driven)
