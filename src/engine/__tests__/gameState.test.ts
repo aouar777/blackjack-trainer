@@ -218,7 +218,10 @@ describe('getAvailableActions', () => {
 // ============================================================
 describe('playerHit', () => {
   it('adds a card to the active hand, stays in player_turn', () => {
+    // Force shoe so next dealt card is '4' (5+6+4=15, stays in player_turn, no auto-advance).
+    // dealCard pops from the END of the array, so append '4' as the last element.
     const state = makeState({
+      shoe: [...createShoe().slice(1), c('4')],
       playerHands: [hand([c('5'), c('6')])], // hard 11
     });
     const result = playerHit(state);

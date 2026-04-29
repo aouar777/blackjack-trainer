@@ -1,11 +1,13 @@
 import { useUIStore } from '../../store/uiStore'
 import { useDrillStore } from '../../store/drillStore'
 import { useGameStore } from '../../store/gameStore'
+import { cancelDealerTimer } from '../../hooks/useGameActions'
 
 export function ModeToggle() {
   const { mode } = useUIStore()
 
   function handleSetMode(newMode: 'drill' | 'game') {
+    cancelDealerTimer()
     useUIStore.getState().setMode(newMode)
     // Reset drill state to prevent stale hand carry-over
     useDrillStore.setState({
