@@ -24,7 +24,7 @@
 ### Game Modes
 
 - [x] **MODE-01**: User can play in drill mode — see hand + dealer upcard, pick action, get feedback, next hand immediately
-- [ ] **MODE-02**: User can play in full game mode — hand is played out with dealer reveal, hit sequence, and win/loss/push outcome
+- [x] **MODE-02**: User can play in full game mode — hand is played out with dealer reveal, hit sequence, and win/loss/push outcome
 - [x] **MODE-03**: User can switch between drill mode and full game mode at any time
 
 ### Stats & Tracking

@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-04-29T10:02:00Z"
+last_updated: "2026-04-29T10:10:00Z"
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State
@@ -23,18 +23,18 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 ## Current Position
 
 Phase: 3 of 4 (Full Game Mode)
-Plan: 1 of 3 in current phase (plan complete)
+Plan: 2 of 3 in current phase (plan complete)
 Status: In progress
-Last activity: 2026-04-29 — Completed Plan 03-01 (S17 fix + gameStore + useGameActions hook)
+Last activity: 2026-04-29 — Completed Plan 03-02 (GameTable UI layer — DealerArea, PlayerArea, ActionButtons, GameFeedbackBanner, OutcomeBanner, GameTable)
 
-Progress: [███████░░░] 62%
+Progress: [████████░░] 75%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 6 min
-- Total execution time: 23 min
+- Total plans completed: 6
+- Average duration: 5.5 min
+- Total execution time: 27 min
 
 **By Phase:**
 
@@ -42,10 +42,10 @@ Progress: [███████░░░] 62%
 |-------|-------|-------|----------|
 | 01-engine-and-strategy | 2 | 10 min | 5 min |
 | 02-drill-mode-and-feedback | 2 | 13 min | 6.5 min |
-| 03-full-game-mode | 1 | 5 min | 5 min |
+| 03-full-game-mode | 2 | 9 min | 4.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 6 min, 4 min, 8 min, 5 min, 5 min
+- Last 5 plans: 4 min, 8 min, 5 min, 5 min, 4 min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -78,6 +78,9 @@ Recent decisions affecting current work:
 - Plan 03-01: Game mode shows naturals (gamePhase='natural') unlike drill mode which skips them — intentional opposite behavior
 - Plan 03-01: runDealerPlay is private inside useGameActions module, not exposed to consumers
 - Plan 03-01: gameStore.test.ts double cast (as unknown as Record<string, unknown>) required by TypeScript verbatimModuleSyntax strict check
+- Plan 03-02: ActionButtons returns null during idle/outcome/natural; renders disabled during dealer_reveal/dealer_play — layout preserved
+- Plan 03-02: GameFeedbackBanner has no Next Hand button — OutcomeBanner owns that responsibility (single responsibility)
+- Plan 03-02: GameTable useEffect checks gamePhase === 'idle' before calling dealNext — safe for future mode-toggle re-mounts
 
 ### Pending Todos
 
@@ -90,5 +93,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Completed 03-01-PLAN.md (S17 fix + gameStore + useGameActions hook; 97 tests passing)
+Stopped at: Completed 03-02-PLAN.md (GameTable UI layer; 6 files created; 97 tests passing)
 Resume file: None
