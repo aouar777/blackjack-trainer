@@ -86,3 +86,13 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
 | 3. Full Game Mode | 3/3 | Complete    | 2026-04-29 |
 | 4. Stats and Weak Spots | 0/? | Not started | - |
+
+### Phase 5: UI polish — real card visuals with suit symbols and dealer reveal animation
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 4
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 5 to break down)

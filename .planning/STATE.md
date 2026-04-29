@@ -86,6 +86,10 @@ Recent decisions affecting current work:
 - Plan 03-03: Bug C: useGameActions substitutes 'H' for 'D' when double unavailable; same for 'P'/split. Aligns with Plan 01-02 contract that getCorrectAction returns raw strategy and caller substitutes.
 - Plan 03-03: Bug D (dealer blackjack auto-reveal) confirmed as expected Vegas peek behavior; no code change.
 
+### Roadmap Evolution
+
+- Phase 5 added: UI polish — real card visuals with suit symbols and dealer reveal animation
+
 ### Pending Todos
 
 None.
