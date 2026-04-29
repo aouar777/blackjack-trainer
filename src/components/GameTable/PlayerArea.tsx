@@ -3,6 +3,7 @@ import { useGameStore } from '../../store/gameStore'
 import { calculateTotal } from '../../engine/hand'
 import type { Card as CardType } from '../../engine/card'
 import { Card } from '../Card/Card'
+import { cardId } from '../Card/cardId'
 
 function formatTotal(cards: CardType[]): string {
   const { total, isSoft } = calculateTotal(cards)
@@ -11,19 +12,19 @@ function formatTotal(cards: CardType[]): string {
 
 export function PlayerArea() {
   const { gameState, gamePhase } = useGameStore()
-  // Per-hand previous card count for isNew tracking
-  const prevCountsRef = useRef<number[]>([])
+  // Per-hand previous card references for isNew detection
+  const prevHandCardsRef = useRef<CardType[][]>([])
 
   if (!gameState) {
-    prevCountsRef.current = []
+    prevHandCardsRef.current = []
     return null
   }
 
   const { playerHands, activeHandIndex } = gameState
   const multipleHands = playerHands.length > 1
   const isPlayerTurn = gamePhase === 'player_turn'
-  const prevCounts = prevCountsRef.current
-  prevCountsRef.current = playerHands.map((h) => h.cards.length)
+  const prevHandCards = prevHandCardsRef.current
+  prevHandCardsRef.current = playerHands.map((h) => h.cards)
 
   return (
     <div className="flex flex-col gap-3">
@@ -43,21 +44,35 @@ export function PlayerArea() {
         let title = multipleHands ? `Hand ${i + 1}` : 'Your hand'
         if (hand.splitAce) title += ' (Split Ace)'
 
-        const prevForHand = prevCounts[i] ?? 0
+        // Cards from previous render for this hand slot (by position, not identity)
+        const prevCards = prevHandCards[i] ?? []
+
+        // Build map: new card object → stagger index
+        const newCardIndexes = new Map<CardType, number>()
+        let staggerIdx = 0
+        for (const card of hand.cards) {
+          if (!prevCards.includes(card)) {
+            newCardIndexes.set(card, staggerIdx++)
+          }
+        }
 
         return (
           <div key={i} className={containerClass}>
             <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3 tracking-wide">{title}</h3>
             <div className="flex items-end [&>*+*]:-ml-6 sm:[&>*+*]:-ml-8 mb-2 min-h-[6rem]">
-              {hand.cards.map((card, j) => (
-                <Card
-                  key={`${i}-${j}`}
-                  rank={card.rank}
-                  suit={card.suit}
-                  isNew={j >= prevForHand}
-                  animationDelayMs={Math.max(0, j - prevForHand) * 150}
-                />
-              ))}
+              {hand.cards.map((card) => {
+                const isNew = newCardIndexes.has(card)
+                const stagger = newCardIndexes.get(card) ?? 0
+                return (
+                  <Card
+                    key={cardId(card)}
+                    rank={card.rank}
+                    suit={card.suit}
+                    isNew={isNew}
+                    animationDelayMs={isNew ? stagger * 150 : 0}
+                  />
+                )
+              })}
             </div>
             <p className="text-sm text-gray-600 font-medium">{formatTotal(hand.cards)}</p>
           </div>
