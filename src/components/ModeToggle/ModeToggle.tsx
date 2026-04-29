@@ -2,6 +2,7 @@ import { useUIStore } from '../../store/uiStore'
 import { useDrillStore } from '../../store/drillStore'
 import { useGameStore } from '../../store/gameStore'
 import { cancelDealerTimer } from '../../hooks/useGameActions'
+import { useBankrollStore } from '../../store/bankrollStore'
 
 export function ModeToggle() {
   const { mode } = useUIStore()
@@ -22,6 +23,10 @@ export function ModeToggle() {
       feedbackHistory: [],
       lastFeedback: null,
     })
+    // Forfeit any in-flight bet — bet was already deducted from bankroll at deal;
+    // no refund on mode switch (casino-realistic, prevents exit exploit).
+    // Settings + bankroll persist; only currentBet/handBets are cleared.
+    useBankrollStore.setState({ currentBet: null, handBets: [] })
   }
 
   return (
