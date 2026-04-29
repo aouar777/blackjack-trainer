@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in_progress
-last_updated: "2026-04-29T12:27:00Z"
+status: unknown
+last_updated: "2026-04-29T12:32:03.210Z"
 progress:
-  total_phases: 5
-  completed_phases: 4
-  total_plans: 9
-  completed_plans: 9
+  total_phases: 4
+  completed_phases: 3
+  total_plans: 12
+  completed_plans: 10
 ---
 
 # Project State
@@ -18,16 +18,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 5 — UI Polish (Plan 02 complete)
+**Current focus:** Phase 5 — UI Polish (all 4 plans complete)
 
 ## Current Position
 
 Phase: 5 of 5 (UI Polish — Real Card Visuals with Suit Symbols and Dealer Reveal Animation)
-Plan: 2 of 4 in current phase
-Status: In progress
-Last activity: 2026-04-29 — Completed Plan 05-02 (shared Card component + CSS animation classes)
+Plan: 4 of 4 in current phase
+Status: Complete
+Last activity: 2026-04-29 — Completed Plan 05-04 (drill mode polish — shared Card + banner-slide-in)
 
-Progress: [█████████░] 92%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -43,13 +43,14 @@ Progress: [█████████░] 92%
 | 01-engine-and-strategy | 2 | 10 min | 5 min |
 | 02-drill-mode-and-feedback | 2 | 13 min | 6.5 min |
 | 03-full-game-mode | 3 | ~34 min | ~11 min |
-| 05-ui-polish | 2 (of 4) | ~12 min | ~6 min |
+| 05-ui-polish | 4 (of 4) | ~16 min | ~4 min |
 
 **Recent Trend:**
 - Last 5 plans: 4 min, 8 min, 5 min, 5 min, 7 min
 - Trend: Stable
 
 *Updated after each plan completion*
+| Phase 05 P04 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -95,6 +96,9 @@ Recent decisions affecting current work:
 - Plan 05-02: -webkit-backface-visibility: hidden on both .card-face and .card-back — Safari 3D flip requirement
 - Plan 05-02: animationDelayMs set as inline style (not class) — enables per-card stagger without CSS specificity conflicts
 - Plan 05-02: Card component is purely presentational — zero store reads, no engine logic imports except Suit/Rank types
+- [Phase 05]: prevHandCountRef resets to 0 on dealing-state early return so new hand cards all animate in
+- [Phase 05]: Drill mode uses ring-1 ring-gray-200 (inactive styling) not active-hand glow ring — single hand, no split in drill
+- [Phase 05]: baseBtn constant in DrillTable matches game-mode polish — hover:scale-105, active:scale-95, motion-reduce overrides
 
 ### Roadmap Evolution
 
@@ -111,5 +115,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Completed Plan 05-02 (shared Card component + CSS animation classes)
-Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-02-SUMMARY.md
+Stopped at: Completed Plan 05-04 (drill mode polish — shared Card + banner-slide-in)
+Resume file: .planning/phases/05-ui-polish-real-card-visuals-with-suit-symbols-and-dealer-reveal-animation/05-04-SUMMARY.md
