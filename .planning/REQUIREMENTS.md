@@ -29,10 +29,10 @@
 
 ### Bankroll
 
-- [ ] **BANK-01**: User can set a customizable starting bankroll value before playing in game mode
-- [ ] **BANK-02**: User picks a bet amount before each game-mode hand; bankroll updates by win/loss/push/blackjack/double mathematics on hand resolve
-- [ ] **BANK-03**: Bankroll persists across browser sessions via localStorage
-- [ ] **BANK-04**: User can reset bankroll back to the configured starting value via a clear UI affordance with confirmation
+- [x] **BANK-01**: User can set a customizable starting bankroll value before playing in game mode
+- [x] **BANK-02**: User picks a bet amount before each game-mode hand; bankroll updates by win/loss/push/blackjack/double mathematics on hand resolve
+- [x] **BANK-03**: Bankroll persists across browser sessions via localStorage
+- [x] **BANK-04**: User can reset bankroll back to the configured starting value via a clear UI affordance with confirmation
 
 ## v2 Requirements
 
@@ -71,10 +71,10 @@
 | MODE-01 | Phase 2 | Complete |
 | MODE-03 | Phase 2 | Complete |
 | MODE-02 | Phase 3 | In progress (03-01 logic layer complete; UI in 03-02/03-03) |
-| BANK-01 | Phase 4 | Pending |
-| BANK-02 | Phase 4 | Pending |
-| BANK-03 | Phase 4 | Pending |
-| BANK-04 | Phase 4 | Pending |
+| BANK-01 | Phase 4 | Complete |
+| BANK-02 | Phase 4 | Complete |
+| BANK-03 | Phase 4 | Complete |
+| BANK-04 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 17 total

@@ -18,14 +18,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 5 — UI Polish (all 5 plans complete)
+**Current focus:** Phase 4 — Bankroll (Plan 1 of N complete)
 
 ## Current Position
 
-Phase: 5 of 5 (UI Polish — Real Card Visuals with Suit Symbols and Dealer Reveal Animation)
-Plan: 5 of 5 in current phase
-Status: Complete
-Last activity: 2026-04-29 — Completed Plan 05-05 (UI polish smoke + 2 mid-plan fix iterations for React keys + StrictMode safety)
+Phase: 4 of 5 (Bankroll — Data Layer)
+Plan: 1 of N in current phase
+Status: In Progress
+Last activity: 2026-04-29 — Completed Plan 04-01 (bankrollStore + useBankrollActions + 31 unit tests)
 
 Progress: [██████████] 100%
 
@@ -106,6 +106,10 @@ Recent decisions affecting current work:
 - Plan 05-05: Card React keys MUST be stable per Card object — use cardId WeakMap helper. Positional keys (key={i}) cause React to reuse components and break per-card mount animations.
 - Plan 05-05: Component refs that derive from props (e.g. prevCardsRef tracking previous cards array) MUST be mutated in useEffect, never during render. StrictMode's double-render-invocation pollutes the value otherwise.
 - Plan 05-05: Visual smoke testing required two iterations — Phase 5 polish was UX-blind to React-internals concerns until live testing surfaced them.
+- Plan 04-01: bankrollStore subscribe window guard must be inside callback body (not wrapping subscribe registration) — subscribe always registers but only writes when window exists; enables test stubs that run after module load
+- Plan 04-01: Money as whole-dollar integers; Math.round on bet input, Math.floor on player_blackjack 3:2 payout (Math.floor(bet*2.5))
+- Plan 04-01: deductSplitBet inserts at activeHandIndex+1 NOT appended — mirrors engine playerSplit insertion logic (gameState.ts lines 226-235)
+- Plan 04-01: currentBet and handBets NOT persisted to localStorage — transient in-flight state; browser-refresh-mid-hand = forfeit (accepted limitation)
 
 ### Roadmap Evolution
 
@@ -123,5 +127,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-04-29
-Stopped at: Phase 4 swapped Stats→Bankroll; CONTEXT.md captured — ready to plan
-Resume file: .planning/phases/04-bankroll/04-CONTEXT.md
+Stopped at: Completed 04-01-PLAN.md (bankrollStore + useBankrollActions + tests)
+Resume file: .planning/phases/04-bankroll/04-01-SUMMARY.md
