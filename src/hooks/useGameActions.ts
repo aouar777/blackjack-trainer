@@ -6,7 +6,8 @@ import {
   playerStand,
   playerDouble,
   playerSplit,
-  dealerPlay,
+  dealerDrawOne,
+  dealerShouldHit,
   resolveOutcomes,
   getAvailableActions,
 } from '../engine/gameState'
@@ -17,7 +18,30 @@ import { getExplanation } from '../data/explanations'
 import { useGameStore } from '../store/gameStore'
 import type { GameFeedback } from '../store/gameStore'
 
-export const DEALER_HIT_DELAY_MS = 400
+// ---------------------------------------------------------------------------
+// Module-scoped timer — NOT useRef.
+// useGameActions is called from multiple components (GameTable, ActionButtons,
+// OutcomeBanner). Each call produces a fresh closure, so a useRef inside would
+// not be shared across consumers. Module scope is the simplest correct shape.
+// ---------------------------------------------------------------------------
+let dealerTimerId: ReturnType<typeof setTimeout> | null = null
+
+export function cancelDealerTimer(): void {
+  if (dealerTimerId !== null) {
+    clearTimeout(dealerTimerId)
+    dealerTimerId = null
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+export const DEALER_HIT_DELAY_MS = 400  // initial reveal pause (existing constant — keep)
+export const DEALER_DRAW_DELAY_MS = 600 // between-draws pacing (new)
 
 function playerActionToStrategyAction(action: PlayerAction): Action {
   switch (action) {
@@ -28,23 +52,57 @@ function playerActionToStrategyAction(action: PlayerAction): Action {
   }
 }
 
-function runDealerPlay(
+function startDealerLoop(
   state: GameState,
   history: GameFeedback[],
   lastFb: GameFeedback | null,
 ): void {
-  const afterDealer = dealerPlay(state)
-  const withOutcomes = resolveOutcomes(afterDealer)
+  // 1) Set phase to dealer_play and reveal hole card immediately
+  const revealed: GameState = { ...state, dealerHoleCardRevealed: true }
   useGameStore.setState({
-    gamePhase: 'outcome',
-    gameState: withOutcomes,
+    gamePhase: 'dealer_play',
+    gameState: revealed,
     feedbackHistory: history,
     lastFeedback: lastFb,
   })
+  // 2) Schedule first draw (or finish if dealer should not hit)
+  scheduleNextDraw(revealed, history, lastFb)
+}
+
+function scheduleNextDraw(
+  state: GameState,
+  history: GameFeedback[],
+  lastFb: GameFeedback | null,
+): void {
+  if (!dealerShouldHit(state)) {
+    const withOutcomes = resolveOutcomes(state)
+    useGameStore.setState({
+      gamePhase: 'outcome',
+      gameState: withOutcomes,
+      feedbackHistory: history,
+      lastFeedback: lastFb,
+    })
+    dealerTimerId = null
+    return
+  }
+  const delay = prefersReducedMotion() ? 0 : DEALER_DRAW_DELAY_MS
+  dealerTimerId = setTimeout(() => {
+    // Race guard: if mode switched mid-flight, phase is no longer dealer_play
+    if (useGameStore.getState().gamePhase !== 'dealer_play') {
+      dealerTimerId = null
+      return
+    }
+    const next = dealerDrawOne(state)
+    useGameStore.setState({ gameState: next })
+    scheduleNextDraw(next, history, lastFb)
+  }, delay)
 }
 
 export function useGameActions() {
   function dealNext() {
+    // Defensive cleanup before any new hand starts
+    cancelDealerTimer()
+
     const current = useGameStore.getState()
     const state = current.gameState ?? createInitialState()
     const dealt = afterDeal(dealHand(state))
@@ -118,10 +176,12 @@ export function useGameActions() {
         feedbackHistory: updatedHistory,
         lastFeedback: feedback,
       })
-      // Brief reveal pause then run dealer sequence
-      setTimeout(
-        () => runDealerPlay(newEngineState, updatedHistory, feedback),
-        DEALER_HIT_DELAY_MS,
+      // Brief reveal pause, then start per-card dealer loop
+      cancelDealerTimer()
+      const initialDelay = prefersReducedMotion() ? 0 : DEALER_HIT_DELAY_MS
+      dealerTimerId = setTimeout(
+        () => startDealerLoop(newEngineState, updatedHistory, feedback),
+        initialDelay,
       )
     } else {
       // Still in player_turn (hit non-bust, split created new hand, advance to next split hand)

@@ -2,8 +2,26 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import type { Rank, Suit, Card } from '../../engine/card'
 import type { Hand, GameState } from '../../engine/gameState'
 import { useGameStore } from '../../store/gameStore'
-import { useGameActions, DEALER_HIT_DELAY_MS } from '../useGameActions'
+import { useGameActions, DEALER_HIT_DELAY_MS, DEALER_DRAW_DELAY_MS, cancelDealerTimer } from '../useGameActions'
 import { createShoe } from '../../engine/deck'
+
+// ---------------------------------------------------------------------------
+// matchMedia stub — test environment is node (no window.matchMedia).
+// We attach a minimal matchMedia to globalThis so prefersReducedMotion()
+// returns false (no reduced-motion) during tests that exercise the timer path.
+// ---------------------------------------------------------------------------
+function stubMatchMedia(matches: boolean) {
+  ;(globalThis as Record<string, unknown>).window = globalThis
+  Object.defineProperty(globalThis, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockReturnValue({
+      matches,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }),
+  })
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -48,6 +66,7 @@ describe('useGameActions', () => {
   })
 
   afterEach(() => {
+    cancelDealerTimer()
     vi.useRealTimers()
   })
 
@@ -76,12 +95,13 @@ describe('useGameActions', () => {
   })
 
   // -------------------------------------------------------------------------
-  // (b) Stand on single hand → dealer_reveal immediately → outcome after timer
+  // (b) Stand on single hand → dealer_reveal immediately → dealer_play → outcome
   // -------------------------------------------------------------------------
-  it('stand on last hand: gamePhase=dealer_reveal, then outcome after timer', () => {
+  it('stand on last hand: gamePhase=dealer_reveal, then outcome after all timers', () => {
     vi.useFakeTimers()
 
-    // Hard 17 vs dealer 6 — stand is the correct play
+    // Hard 17 vs dealer 6+Q(=16) — stand is the correct play
+    // Dealer upcard=6, hole=Q → dealer has 16, will draw until ≥17
     const gameState = makeState({
       phase: 'player_turn',
       playerHands: [hand([c('10'), c('7')])], // hard 17
@@ -99,8 +119,14 @@ describe('useGameActions', () => {
     expect(s.feedbackHistory).toHaveLength(1)
     expect(s.lastFeedback?.playerAction).toBe('stand')
 
-    // After delay passes: outcome resolved
-    vi.advanceTimersByTime(DEALER_HIT_DELAY_MS + 100)
+    // After DEALER_HIT_DELAY_MS: dealer_play begins and hole card revealed
+    vi.advanceTimersByTime(DEALER_HIT_DELAY_MS)
+    s = useGameStore.getState()
+    expect(s.gamePhase).toBe('dealer_play')
+    expect(s.gameState?.dealerHoleCardRevealed).toBe(true)
+
+    // After all remaining timers run: outcome resolved
+    vi.runAllTimers()
     s = useGameStore.getState()
     expect(s.gamePhase).toBe('outcome')
     expect(['player_win', 'push', 'dealer_win']).toContain(s.gameState?.outcomes[0])
@@ -233,5 +259,200 @@ describe('useGameActions', () => {
     expect(s.gamePhase).toBe('natural')
     expect(s.gameState?.outcomes[0]).toBe('player_blackjack')
     expect(s.feedbackHistory).toHaveLength(0)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Per-card dealer loop tests
+// ---------------------------------------------------------------------------
+
+describe('per-card dealer loop', () => {
+  beforeEach(() => {
+    useGameStore.setState({
+      gamePhase: 'idle',
+      gameState: null,
+      feedbackHistory: [],
+      lastFeedback: null,
+    })
+    // Stub matchMedia to return false (motion allowed) — node env has no window.matchMedia
+    stubMatchMedia(false)
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    cancelDealerTimer()
+    vi.useRealTimers()
+  })
+
+  // ---------------------------------------------------------------------------
+  // 1. After DEALER_HIT_DELAY_MS the gamePhase becomes 'dealer_play' and
+  //    dealerHoleCardRevealed === true
+  // ---------------------------------------------------------------------------
+  it('submitAction(stand) → after DEALER_HIT_DELAY_MS gamePhase is dealer_play and hole card revealed', () => {
+    // Player hard 18 vs dealer upcard 6, hole Q → dealer 16, will draw
+    const gameState: GameState = {
+      phase: 'player_turn',
+      shoe: createShoe(),
+      playerHands: [hand([c('9'), c('9')])],  // hard 18
+      activeHandIndex: 0,
+      dealerHand: hand([c('6'), c('Q')]),      // dealer 16
+      dealerHoleCardRevealed: false,
+      outcomes: [null],
+    }
+    useGameStore.setState({ gamePhase: 'player_turn', gameState })
+
+    const { submitAction } = useGameActions()
+    submitAction('stand')
+
+    // Before timer fires: still dealer_reveal
+    expect(useGameStore.getState().gamePhase).toBe('dealer_reveal')
+
+    // Advance exactly DEALER_HIT_DELAY_MS
+    vi.advanceTimersByTime(DEALER_HIT_DELAY_MS)
+
+    const s = useGameStore.getState()
+    expect(s.gamePhase).toBe('dealer_play')
+    expect(s.gameState?.dealerHoleCardRevealed).toBe(true)
+  })
+
+  // ---------------------------------------------------------------------------
+  // 2. Subsequent draws happen one at a time at DEALER_DRAW_DELAY_MS pacing
+  // ---------------------------------------------------------------------------
+  it('dealer draws one card at a time at DEALER_DRAW_DELAY_MS pacing', () => {
+    // Force shoe: dealer draws a 5 (6+Q+5 = 21, stands). Shoe's last card = 5.
+    // Dealer starts at 16 (6+Q), needs one more draw to reach 21.
+    const shoe = [...createShoe().slice(1), c('5')] // forced: next dealt = 5
+    const gameState: GameState = {
+      phase: 'player_turn',
+      shoe,
+      playerHands: [hand([c('9'), c('9')])],  // hard 18
+      activeHandIndex: 0,
+      dealerHand: hand([c('6'), c('Q')]),      // dealer 16
+      dealerHoleCardRevealed: false,
+      outcomes: [null],
+    }
+    useGameStore.setState({ gamePhase: 'player_turn', gameState })
+
+    const { submitAction } = useGameActions()
+    submitAction('stand')
+
+    // Advance through initial reveal pause → dealer_play
+    vi.advanceTimersByTime(DEALER_HIT_DELAY_MS)
+    expect(useGameStore.getState().gamePhase).toBe('dealer_play')
+    const cardsAfterReveal = useGameStore.getState().gameState!.dealerHand.cards.length
+
+    // Advance through one draw delay → dealer draws one card
+    vi.advanceTimersByTime(DEALER_DRAW_DELAY_MS)
+    const s = useGameStore.getState()
+    // Dealer drew one card (5): 6+Q+5 = 21, should now be outcome
+    expect(s.gameState!.dealerHand.cards.length).toBe(cardsAfterReveal + 1)
+  })
+
+  // ---------------------------------------------------------------------------
+  // 3. Loop terminates by setting gamePhase to 'outcome' once dealer should not hit
+  // ---------------------------------------------------------------------------
+  it('loop terminates by setting gamePhase to outcome once dealer stands', () => {
+    // Dealer starts at 17 (10+7) — should not hit, immediately resolves
+    const gameState: GameState = {
+      phase: 'player_turn',
+      shoe: createShoe(),
+      playerHands: [hand([c('9'), c('8')])],  // hard 17
+      activeHandIndex: 0,
+      dealerHand: hand([c('10'), c('7')]),     // dealer 17, stands immediately
+      dealerHoleCardRevealed: false,
+      outcomes: [null],
+    }
+    useGameStore.setState({ gamePhase: 'player_turn', gameState })
+
+    const { submitAction } = useGameActions()
+    submitAction('stand')
+
+    // dealer_reveal immediately
+    expect(useGameStore.getState().gamePhase).toBe('dealer_reveal')
+
+    // After reveal pause → dealer_play → immediately resolves (no draws needed)
+    vi.advanceTimersByTime(DEALER_HIT_DELAY_MS)
+    const s = useGameStore.getState()
+    expect(s.gamePhase).toBe('outcome')
+    expect(s.gameState?.outcomes).toBeDefined()
+    expect(s.gameState?.outcomes[0]).not.toBeNull()
+  })
+
+  // ---------------------------------------------------------------------------
+  // 4. cancelDealerTimer() prevents pending draw from firing
+  // ---------------------------------------------------------------------------
+  it('cancelDealerTimer() prevents pending draw from firing', () => {
+    // Dealer starts at 16 (6+Q), needs draws
+    const gameState: GameState = {
+      phase: 'player_turn',
+      shoe: createShoe(),
+      playerHands: [hand([c('9'), c('9')])],  // hard 18
+      activeHandIndex: 0,
+      dealerHand: hand([c('6'), c('Q')]),      // dealer 16
+      dealerHoleCardRevealed: false,
+      outcomes: [null],
+    }
+    useGameStore.setState({ gamePhase: 'player_turn', gameState })
+
+    const { submitAction } = useGameActions()
+    submitAction('stand')
+
+    // Advance through initial pause → dealer_play
+    vi.advanceTimersByTime(DEALER_HIT_DELAY_MS)
+    expect(useGameStore.getState().gamePhase).toBe('dealer_play')
+
+    // Snapshot state before cancel
+    const phaseBeforeCancel = useGameStore.getState().gamePhase
+    const cardCountBeforeCancel = useGameStore.getState().gameState!.dealerHand.cards.length
+
+    // Cancel the pending draw timer
+    cancelDealerTimer()
+
+    // Advance time well past the draw delay — should not fire
+    vi.runAllTimers()
+
+    const sAfter = useGameStore.getState()
+    // Phase and card count must be unchanged — timer was cancelled
+    expect(sAfter.gamePhase).toBe(phaseBeforeCancel)
+    expect(sAfter.gameState!.dealerHand.cards.length).toBe(cardCountBeforeCancel)
+  })
+
+  // ---------------------------------------------------------------------------
+  // 5. Race guard: if gamePhase changes to 'idle' mid-loop, next callback no-ops
+  // ---------------------------------------------------------------------------
+  it('race guard: if gamePhase changes to idle mid-loop, the next draw no-ops', () => {
+    // Dealer starts at 16 (6+Q), needs draws
+    const gameState: GameState = {
+      phase: 'player_turn',
+      shoe: createShoe(),
+      playerHands: [hand([c('9'), c('9')])],  // hard 18
+      activeHandIndex: 0,
+      dealerHand: hand([c('6'), c('Q')]),      // dealer 16
+      dealerHoleCardRevealed: false,
+      outcomes: [null],
+    }
+    useGameStore.setState({ gamePhase: 'player_turn', gameState })
+
+    const { submitAction } = useGameActions()
+    submitAction('stand')
+
+    // Advance through initial pause → dealer_play, draw timer scheduled
+    vi.advanceTimersByTime(DEALER_HIT_DELAY_MS)
+    expect(useGameStore.getState().gamePhase).toBe('dealer_play')
+
+    // Simulate mode switch: set gamePhase to 'idle' (race condition)
+    useGameStore.setState({ gamePhase: 'idle' })
+
+    // Snapshot dealer hand state
+    const cardCountAfterOverride = useGameStore.getState().gameState!.dealerHand.cards.length
+
+    // Let the scheduled draw timer fire — race guard should no-op it
+    vi.runAllTimers()
+
+    const sAfter = useGameStore.getState()
+    // Phase still 'idle' — race guard prevented state from being overwritten
+    expect(sAfter.gamePhase).toBe('idle')
+    // Dealer hand unchanged — no card was drawn
+    expect(sAfter.gameState!.dealerHand.cards.length).toBe(cardCountAfterOverride)
   })
 })
