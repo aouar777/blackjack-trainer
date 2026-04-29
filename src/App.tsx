@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import { useUIStore } from './store/uiStore'
 import { useDrillStore } from './store/drillStore'
+import { useGameStore } from './store/gameStore'
 import { useDrillActions } from './hooks/useDrillActions'
 import { DrillTable } from './components/DrillTable/DrillTable'
 import { FeedbackBanner } from './components/FeedbackBanner/FeedbackBanner'
+import { GameTable } from './components/GameTable/GameTable'
 import { ModeToggle } from './components/ModeToggle/ModeToggle'
 import { StrategyChart } from './components/StrategyChart/StrategyChart'
 import { getHighlightKey } from './hooks/useStrategyHighlight'
@@ -12,15 +14,28 @@ import type { HighlightKey } from './hooks/useStrategyHighlight'
 function App() {
   const { mode } = useUIStore()
   const { handsPlayed, correctCount, drillPhase, gameState } = useDrillStore()
+  const { gameState: gameModeState, lastFeedback: gameModeFeedback } = useGameStore()
   const { dealNext } = useDrillActions()
 
-  const highlightKey: HighlightKey | null =
-    drillPhase === 'showing_feedback' && gameState
-      ? getHighlightKey(
-          gameState.playerHands[gameState.activeHandIndex].cards,
-          gameState.dealerHand.cards[0]
-        )
-      : null
+  const highlightKey: HighlightKey | null = (() => {
+    if (mode === 'drill') {
+      return drillPhase === 'showing_feedback' && gameState
+        ? getHighlightKey(
+            gameState.playerHands[gameState.activeHandIndex].cards,
+            gameState.dealerHand.cards[0]
+          )
+        : null
+    }
+    // mode === 'game' — highlight while feedback exists, regardless of phase
+    // (chart stays visible during dealer_reveal / dealer_play / outcome per research Pattern 7)
+    if (gameModeFeedback && gameModeState) {
+      const fb = gameModeFeedback
+      const hand = gameModeState.playerHands[fb.handIndex]
+      if (!hand) return null
+      return getHighlightKey(hand.cards, gameModeState.dealerHand.cards[0])
+    }
+    return null
+  })()
 
   // Deal the first hand on mount
   useEffect(() => {
@@ -36,9 +51,11 @@ function App() {
         {/* Header row */}
         <div className="flex items-center justify-between">
           <ModeToggle />
-          <span className="text-sm text-gray-600 font-medium">
-            {correctCount}/{handsPlayed} correct ({pct}%)
-          </span>
+          {mode === 'drill' && (
+            <span className="text-sm text-gray-600 font-medium">
+              {correctCount}/{handsPlayed} correct ({pct}%)
+            </span>
+          )}
         </div>
 
         {/* Mode content */}
@@ -51,9 +68,12 @@ function App() {
             </div>
           </>
         ) : (
-          <div className="text-center p-8 text-gray-500 border border-gray-200 rounded-lg bg-white">
-            Full Game Mode — Coming in Phase 3
-          </div>
+          <>
+            <GameTable />
+            <div className="mt-6">
+              <StrategyChart highlight={highlightKey} />
+            </div>
+          </>
         )}
       </div>
     </div>
