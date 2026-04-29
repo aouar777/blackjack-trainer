@@ -96,6 +96,10 @@ Recent decisions affecting current work:
 - Plan 05-02: -webkit-backface-visibility: hidden on both .card-face and .card-back — Safari 3D flip requirement
 - Plan 05-02: animationDelayMs set as inline style (not class) — enables per-card stagger without CSS specificity conflicts
 - Plan 05-02: Card component is purely presentational — zero store reads, no engine logic imports except Suit/Rank types
+- Plan 05-03: DOM natural paint order used for fan z-stacking — no inline zIndex needed; later siblings paint over earlier
+- Plan 05-03: outcomeRingClass separate from outcomeColorClass — ring on Card vs background tint on banner div
+- Plan 05-03: prevCountRef (single) for DealerArea; prevCountsRef (array) for PlayerArea — dealer one hand, player can split
+- Plan 05-03: Positional composite key i-j for player cards — avoids rank+suit collision in 6-deck shoe
 - [Phase 05]: prevHandCountRef resets to 0 on dealing-state early return so new hand cards all animate in
 - [Phase 05]: Drill mode uses ring-1 ring-gray-200 (inactive styling) not active-hand glow ring — single hand, no split in drill
 - [Phase 05]: baseBtn constant in DrillTable matches game-mode polish — hover:scale-105, active:scale-95, motion-reduce overrides
