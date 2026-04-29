@@ -23,18 +23,18 @@ Help players internalize basic blackjack strategy by giving immediate, visual fe
 - [ ] Full game mode — play the hand out, deal hits, reveal dealer cards, track win/loss
 - [ ] Drill mode — just show hand + dealer upcard, pick a move, get feedback, next hand
 - [ ] Switch between full game and drill modes
-- [ ] Track accuracy over time by hand type (hard totals, soft totals, pairs)
-- [ ] Show weak spots — which hands you get wrong most often
-- [ ] Session stats — hands played, percentage correct
+- [ ] Customizable bankroll with per-hand bet sizing in game mode (deduct on deal, credit on resolve)
+- [ ] Bankroll persistence across browser sessions
+- [ ] Bankroll reset back to the configured starting value with confirmation
 
 ### Out of Scope
 
 - Multiplayer / real-time play with friends — each player uses the app independently
-- Real money or betting simulation with chips
+- Real-money handling / payment integration — bankroll is a local virtual balance only (no money in/out of the app)
 - Custom rule configurations — standard Vegas rules only for v1
 - Mobile native app — web-first, works on mobile browsers
 - Surrender option — not included in standard Vegas rules for this version
-- Account system / authentication — stats stored locally
+- Account system / authentication — bankroll and settings stored locally
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build a client-side blackjack strategy trainer in four phases: first establish a verified game engine and strategy table (pure TypeScript, no UI), then deliver the complete drill experience with feedback and chart highlighting, then add full game mode, then close with stats persistence and weak-spot tracking. Each phase produces something runnable and verifiable before the next begins.
+Build a client-side blackjack strategy trainer in five phases: first establish a verified game engine and strategy table (pure TypeScript, no UI), then deliver the complete drill experience with feedback and chart highlighting, then add full game mode, then add a customizable bankroll with per-hand bet sizing and persistence, then polish UI with real card visuals and dealer reveal animation. Each phase produces something runnable and verifiable before the next begins.
 
 ## Phases
 
@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Engine and Strategy** - Pure TypeScript game engine, deck logic, and verified strategy lookup table — no UI (completed 2026-04-27)
 - [x] **Phase 2: Drill Mode and Feedback** - Complete drill trainer with immediate feedback, strategy chart, and hand highlighting (completed 2026-04-27)
 - [x] **Phase 3: Full Game Mode** - Casino-style hand play-out with dealer reveal, hit sequence, and win/loss resolution (completed 2026-04-29)
-- [ ] **Phase 4: Stats and Weak Spots** - Persistent session stats, accuracy by hand type, and most-missed hand tracking
+- [ ] **Phase 4: Bankroll** - Customizable starting bankroll, per-hand bet sizing in game mode, persistence, and reset
 
 ## Phase Details
 
@@ -64,15 +64,15 @@ Plans:
 - [x] 03-02-PLAN.md — GameTable component family (Dealer/Player/Actions/OutcomeBanner/GameFeedbackBanner)
 - [x] 03-03-PLAN.md — Mode wiring, ModeToggle reset symmetry, App.tsx integration, end-to-end smoke
 
-### Phase 4: Stats and Weak Spots
-**Goal**: Users can see their accuracy trends and identify which hands they get wrong most often, across sessions
+### Phase 4: Bankroll
+**Goal**: Users can set a starting bankroll, place a bet before each game-mode hand, and see their bankroll move with wins, losses, blackjacks, doubles, and pushes — persisted across sessions and resettable on demand
 **Depends on**: Phase 3
-**Requirements**: STAT-01, STAT-02, STAT-03, STAT-04
+**Requirements**: BANK-01, BANK-02, BANK-03, BANK-04
 **Success Criteria** (what must be TRUE):
-  1. User sees session stats — total hands played and percentage of correct strategy decisions — updated after every hand
-  2. Stats persist across browser sessions; closing and reopening the app shows the same numbers
-  3. User sees accuracy breakdown by hand type: hard totals, soft totals, and pairs shown separately
-  4. User sees their most-missed specific hands (e.g. "16 vs 10: 40% correct over 25 hands"), surfaced only after a meaningful sample
+  1. User can set / customize a starting bankroll value before playing
+  2. Before each game-mode hand, user picks a bet amount; bankroll deducts the bet on deal and credits the result on resolve (1:1 win, 3:2 on blackjack, 2x stake on doubles, push returns the bet)
+  3. Bankroll persists across browser sessions via localStorage; closing and reopening the app shows the same balance
+  4. User can reset bankroll back to the configured starting value via a clear UI affordance with confirmation
 **Plans**: TBD
 
 ## Progress
@@ -85,7 +85,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Engine and Strategy | 2/2 | Complete    | 2026-04-27 |
 | 2. Drill Mode and Feedback | 2/2 | Complete    | 2026-04-27 |
 | 3. Full Game Mode | 3/3 | Complete    | 2026-04-29 |
-| 4. Stats and Weak Spots | 0/? | Not started | - |
+| 4. Bankroll | 0/? | Not started | - |
 | 5. UI Polish — Card Visuals + Dealer Animation | 5/5 | Complete    | 2026-04-29 |
 
 ### Phase 5: UI polish — real card visuals with suit symbols and dealer reveal animation

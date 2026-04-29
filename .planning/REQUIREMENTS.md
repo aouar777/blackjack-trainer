@@ -27,12 +27,12 @@
 - [x] **MODE-02**: User can play in full game mode — hand is played out with dealer reveal, hit sequence, and win/loss/push outcome
 - [x] **MODE-03**: User can switch between drill mode and full game mode at any time
 
-### Stats & Tracking
+### Bankroll
 
-- [ ] **STAT-01**: User sees session stats — total hands played and percentage of correct strategy decisions
-- [ ] **STAT-02**: User's stats persist across browser sessions via localStorage
-- [ ] **STAT-03**: User sees weak spots — accuracy breakdown by hand type (hard totals, soft totals, pairs)
-- [ ] **STAT-04**: User sees their most-missed specific hands (e.g. "16 vs 10: 40% correct over 25 hands")
+- [ ] **BANK-01**: User can set a customizable starting bankroll value before playing in game mode
+- [ ] **BANK-02**: User picks a bet amount before each game-mode hand; bankroll updates by win/loss/push/blackjack/double mathematics on hand resolve
+- [ ] **BANK-03**: Bankroll persists across browser sessions via localStorage
+- [ ] **BANK-04**: User can reset bankroll back to the configured starting value via a clear UI affordance with confirmation
 
 ## v2 Requirements
 
@@ -47,7 +47,7 @@
 | Feature | Reason |
 |---------|--------|
 | Card counting trainer | Different skill, different UX, high risk of shipping poorly — separate product scope |
-| Real money / chip betting | Shifts focus from strategy accuracy to bankroll variance, undermines learning goal |
+| Real-money play / external payment processing | App is offline / client-side; bankroll is a local virtual balance only — no real money handling, no payment integration |
 | Multiplayer / shared sessions | Requires backend, dwarfs feature value for a personal training tool |
 | Accounts / authentication | localStorage sufficient for target audience (personal + friends, same device) |
 | Mobile native app | Web-first, works on mobile browsers |
@@ -71,10 +71,10 @@
 | MODE-01 | Phase 2 | Complete |
 | MODE-03 | Phase 2 | Complete |
 | MODE-02 | Phase 3 | In progress (03-01 logic layer complete; UI in 03-02/03-03) |
-| STAT-01 | Phase 4 | Pending |
-| STAT-02 | Phase 4 | Pending |
-| STAT-03 | Phase 4 | Pending |
-| STAT-04 | Phase 4 | Pending |
+| BANK-01 | Phase 4 | Pending |
+| BANK-02 | Phase 4 | Pending |
+| BANK-03 | Phase 4 | Pending |
+| BANK-04 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 17 total
