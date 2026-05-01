@@ -13,7 +13,8 @@ const baseBtn =
   'motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100'
 
 export function ActionButtons() {
-  const { gameState, gamePhase } = useGameStore()
+  const gameState = useGameStore((s) => s.gameState)
+  const gamePhase = useGameStore((s) => s.gamePhase)
   const { submitAction } = useGameActions()
 
   // During idle, outcome, or natural: no buttons needed

@@ -16,7 +16,8 @@ import type { HighlightKey } from './hooks/useStrategyHighlight'
 function App() {
   const { mode } = useUIStore()
   const { handsPlayed, correctCount, drillPhase, gameState } = useDrillStore()
-  const { gameState: gameModeState, lastFeedback: gameModeFeedback } = useGameStore()
+  const gameModeState = useGameStore((s) => s.gameState)
+  const gameModeFeedback = useGameStore((s) => s.lastFeedback)
   const drillActions = useDrillActions()
   const [settingsOpen, setSettingsOpen] = useState(false)
 

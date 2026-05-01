@@ -8,7 +8,7 @@ import { BustScreen } from './BustScreen'
 // - If bankroll < settings.minBet → show BustScreen (user can't afford any bet)
 // - Otherwise → show BetPicker
 export function BetArea() {
-  const { gamePhase } = useGameStore()
+  const gamePhase = useGameStore((s) => s.gamePhase)
   const bankroll = useBankrollStore((s) => s.bankroll)
   const minBet = useBankrollStore((s) => s.settings.minBet)
 

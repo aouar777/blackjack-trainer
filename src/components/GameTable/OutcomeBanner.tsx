@@ -46,7 +46,8 @@ function outcomeRingClass(outcome: HandOutcome): string {
 }
 
 export function OutcomeBanner() {
-  const { gameState, gamePhase } = useGameStore()
+  const gameState = useGameStore((s) => s.gameState)
+  const gamePhase = useGameStore((s) => s.gamePhase)
 
   if (gamePhase !== 'outcome' && gamePhase !== 'natural') return null
   if (!gameState) return null

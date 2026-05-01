@@ -11,7 +11,7 @@ function formatTotal(cards: CardType[]): string {
 }
 
 export function DealerArea() {
-  const { gameState } = useGameStore()
+  const gameState = useGameStore((s) => s.gameState)
   // Track previous card references to detect newly-added cards
   const prevCardsRef = useRef<CardType[]>([])
 

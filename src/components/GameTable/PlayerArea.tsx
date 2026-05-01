@@ -11,7 +11,8 @@ function formatTotal(cards: CardType[]): string {
 }
 
 export function PlayerArea() {
-  const { gameState, gamePhase } = useGameStore()
+  const gameState = useGameStore((s) => s.gameState)
+  const gamePhase = useGameStore((s) => s.gamePhase)
   // Per-hand previous card references for isNew detection
   const prevHandCardsRef = useRef<CardType[][]>([])
 

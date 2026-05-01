@@ -9,7 +9,8 @@ const actionLabel: Record<Action, string> = {
 }
 
 export function GameFeedbackBanner() {
-  const { lastFeedback, gamePhase } = useGameStore()
+  const lastFeedback = useGameStore((s) => s.lastFeedback)
+  const gamePhase = useGameStore((s) => s.gamePhase)
 
   // Show during active play phases; hide during idle and natural (no player decision)
   const showPhases = ['player_turn', 'dealer_reveal', 'dealer_play', 'outcome'] as const
