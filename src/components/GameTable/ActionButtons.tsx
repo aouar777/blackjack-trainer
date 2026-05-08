@@ -15,6 +15,9 @@ const baseBtn =
 export function ActionButtons() {
   const gameState = useGameStore((s) => s.gameState)
   const gamePhase = useGameStore((s) => s.gamePhase)
+  const bankroll = useBankrollStore((s) => s.bankroll)
+  const handBets = useBankrollStore((s) => s.handBets)
+  const currentBet = useBankrollStore((s) => s.currentBet)
   const { submitAction } = useGameActions()
 
   // During idle, outcome, or natural: no buttons needed
@@ -28,13 +31,8 @@ export function ActionButtons() {
     ? getAvailableActions(gameState)
     : []
 
-  // Bankroll affordability gating (React layer — engine stays pure)
-  // Engine's getAvailableActions is NOT given bankroll. Affordability is a UI concern.
-  // This implements the Bug C extended contract: double/split disabled when engine says
-  // unavailable OR when bankroll is insufficient.
-  const bankroll = useBankrollStore((s) => s.bankroll)
-  const handBets = useBankrollStore((s) => s.handBets)
-  const currentBet = useBankrollStore((s) => s.currentBet)
+  // Bankroll affordability gating (React layer — engine stays pure).
+  // All hooks are called above the early return to keep hook count stable across phases.
   const activeBet = handBets[gameState.activeHandIndex] ?? currentBet ?? 0
 
   const canAffordDouble = bankroll >= activeBet
