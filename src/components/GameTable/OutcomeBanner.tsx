@@ -1,7 +1,9 @@
 import { useGameStore } from '../../store/gameStore'
+import { useBankrollStore } from '../../store/bankrollStore'
 import type { HandOutcome } from '../../engine/gameState'
 import { Card } from '../Card/Card'
 import { cardId } from '../Card/cardId'
+import { ChipStack } from '../ChipStack/ChipStack'
 
 // NOTE: The "Next Hand" button has been intentionally REMOVED.
 // BetArea (rendered below OutcomeBanner by GameTable) owns the deal trigger now.
@@ -48,6 +50,11 @@ function outcomeRingClass(outcome: HandOutcome): string {
 export function OutcomeBanner() {
   const gameState = useGameStore((s) => s.gameState)
   const gamePhase = useGameStore((s) => s.gamePhase)
+  // handBets is read above the early returns so hook count stays stable
+  // across renders — Plan 04-04 lock. creditOutcomes (post Quick Task 1)
+  // leaves handBets populated through the outcome phase, so the ChipStack
+  // shows what was bet on each resolved hand.
+  const handBets = useBankrollStore((s) => s.handBets)
 
   if (gamePhase !== 'outcome' && gamePhase !== 'natural') return null
   if (!gameState) return null
@@ -83,6 +90,7 @@ export function OutcomeBanner() {
                   />
                 ))}
               </div>
+              <ChipStack amount={handBets[i] ?? 0} />
               <span className="font-bold text-lg ml-auto">{outcomeLabel[outcome]}</span>
             </div>
           </div>

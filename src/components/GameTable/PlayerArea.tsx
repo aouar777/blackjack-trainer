@@ -1,9 +1,11 @@
 import { useRef, useEffect } from 'react'
 import { useGameStore } from '../../store/gameStore'
+import { useBankrollStore } from '../../store/bankrollStore'
 import { calculateTotal } from '../../engine/hand'
 import type { Card as CardType } from '../../engine/card'
 import { Card } from '../Card/Card'
 import { cardId } from '../Card/cardId'
+import { ChipStack } from '../ChipStack/ChipStack'
 
 function formatTotal(cards: CardType[]): string {
   const { total, isSoft } = calculateTotal(cards)
@@ -13,6 +15,9 @@ function formatTotal(cards: CardType[]): string {
 export function PlayerArea() {
   const gameState = useGameStore((s) => s.gameState)
   const gamePhase = useGameStore((s) => s.gamePhase)
+  // handBets is read here (above any conditional return) so hook count stays
+  // stable across renders — Plan 04-04 lock.
+  const handBets = useBankrollStore((s) => s.handBets)
   // Per-hand previous card references for isNew detection
   const prevHandCardsRef = useRef<CardType[][]>([])
 
@@ -64,7 +69,10 @@ export function PlayerArea() {
 
         return (
           <div key={i} className={containerClass}>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3 tracking-wide">{title}</h3>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">{title}</h3>
+              <ChipStack amount={handBets[i] ?? 0} />
+            </div>
             <div className="flex items-end [&>*+*]:-ml-6 sm:[&>*+*]:-ml-8 mb-2 min-h-[6rem]">
               {hand.cards.map((card) => {
                 const isNew = newCardIndexes.has(card)

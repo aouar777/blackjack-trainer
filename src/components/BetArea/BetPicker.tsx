@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useBankrollStore } from '../../store/bankrollStore'
-import { useBankrollActions } from '../../hooks/useBankrollActions'
+import { useBankrollActions, clampBetToBankroll } from '../../hooks/useBankrollActions'
 import { useGameActions } from '../../hooks/useGameActions'
 import type { BankrollSettings } from '../../store/bankrollStore'
 
@@ -47,12 +47,16 @@ const baseChipBtn =
 export function BetPicker() {
   const bankroll = useBankrollStore((s) => s.bankroll)
   const settings = useBankrollStore((s) => s.settings)
+  // lastBet seeds the initial selectedAmount via clampBetToBankroll. BetArea
+  // unmounts BetPicker during play and re-mounts on the next bet-eligible phase,
+  // so useState's initial-value-only semantics is exactly the right behavior here.
+  const lastBet = useBankrollStore((s) => s.lastBet)
   const { placeBet } = useBankrollActions()
   const { dealNext } = useGameActions()
 
-  // Default to first chip denomination that is within budget, or minBet
-  const defaultAmount = settings.chipDenominations.find((d) => d <= bankroll && d <= settings.maxBet)
-    ?? settings.minBet
+  // Pre-select the most recent bet if it still fits; otherwise pick the
+  // largest affordable chip (or fall back to minBet). Per QUICK-PERSIST-LAST-BET.
+  const defaultAmount = clampBetToBankroll(lastBet, bankroll, settings)
 
   const [selectedAmount, setSelectedAmount] = useState<number>(defaultAmount)
   const [customInput, setCustomInput] = useState<string>('')
