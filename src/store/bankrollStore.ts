@@ -25,7 +25,6 @@ const DEFAULT_SETTINGS: BankrollSettings = {
 }
 
 function loadFromStorage(): Partial<{
-  bankroll: number
   lastBet: number | null
   settings: BankrollSettings
 }> {
@@ -34,7 +33,6 @@ function loadFromStorage(): Partial<{
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return {}
     return JSON.parse(raw) as Partial<{
-      bankroll: number
       lastBet: number | null
       settings: BankrollSettings
     }>
@@ -47,7 +45,8 @@ function buildInitialState(): BankrollStore {
   const saved = loadFromStorage()
   const settings: BankrollSettings = { ...DEFAULT_SETTINGS, ...(saved.settings ?? {}) }
   return {
-    bankroll: saved.bankroll ?? settings.startingBankroll,
+    // bankroll resets to startingBankroll on every page load — NOT persisted (Quick Task 2 retracted prior persist decision)
+    bankroll: settings.startingBankroll,
     currentBet: null,
     handBets: [],
     lastBet: saved.lastBet ?? null,
@@ -57,16 +56,15 @@ function buildInitialState(): BankrollStore {
 
 export const useBankrollStore = create<BankrollStore>()(() => buildInitialState())
 
-// Subscribe and persist on every change (bankroll + lastBet + settings only;
-// currentBet/handBets are transient).
-// Guard is inside the callback so the subscription is always registered but only writes when window exists
+// Subscribe and persist on every change. Only `settings` and `lastBet` are persisted.
+// `bankroll` resets to settings.startingBankroll on every page load — Quick Task 2 retracted
+// the prior BANK-03 bankroll-persistence decision. `currentBet`/`handBets` are transient (unchanged).
 useBankrollStore.subscribe((state) => {
   if (typeof window === 'undefined') return
   try {
     const toSave = {
-      bankroll: state.bankroll,
-      lastBet: state.lastBet,
       settings: state.settings,
+      lastBet: state.lastBet,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave))
   } catch {

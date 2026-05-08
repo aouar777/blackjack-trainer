@@ -40,7 +40,9 @@ describe('bankrollStore', () => {
     expect(state.handBets).toEqual([])
   })
 
-  it('hydrates saved bankroll and settings from localStorage', async () => {
+  it('hydrates saved settings and ignores any saved bankroll value (resets to startingBankroll)', async () => {
+    // Legacy payload from before Quick Task 2 — keep the bankroll field in the seed
+    // to prove the loader IGNORES it and resets to settings.startingBankroll.
     storage.set(
       STORAGE_KEY,
       JSON.stringify({
@@ -55,7 +57,8 @@ describe('bankrollStore', () => {
     )
     const { useBankrollStore } = await import('../bankrollStore')
     const state = useBankrollStore.getState()
-    expect(state.bankroll).toBe(750)
+    // bankroll equals saved settings.startingBankroll, NOT the saved bankroll: 750
+    expect(state.bankroll).toBe(2000)
     expect(state.settings.startingBankroll).toBe(2000)
     expect(state.settings.minBet).toBe(5)
     expect(state.settings.maxBet).toBe(1000)
@@ -71,25 +74,48 @@ describe('bankrollStore', () => {
     expect(state.settings.startingBankroll).toBe(1000)
     expect(state.settings.maxBet).toBe(500)
     expect(state.settings.chipDenominations).toEqual([1, 5, 25, 100, 500])
-    // bankroll falls back to merged settings.startingBankroll
+    // bankroll always equals merged settings.startingBankroll (Quick Task 2: bankroll never restored from storage)
     expect(state.bankroll).toBe(1000)
   })
 
-  it('persists bankroll changes to localStorage', async () => {
+  it('does NOT persist bankroll changes to localStorage', async () => {
     const { useBankrollStore } = await import('../bankrollStore')
     useBankrollStore.setState({ bankroll: 500 })
     const raw = storage.get(STORAGE_KEY)
     expect(raw).toBeDefined()
-    const parsed = JSON.parse(raw!) as { bankroll: number }
-    expect(parsed.bankroll).toBe(500)
+    const parsed = JSON.parse(raw!) as Record<string, unknown>
+    expect('bankroll' in parsed).toBe(false)
   })
 
-  it('does NOT persist currentBet or handBets', async () => {
+  it('resets bankroll to settings.startingBankroll on each load even when prior session left it depleted', async () => {
+    // Simulate a prior session that wrote a low bankroll (legacy payload from before Quick Task 2).
+    storage.set(
+      STORAGE_KEY,
+      JSON.stringify({
+        bankroll: 0,
+        lastBet: 50,
+        settings: {
+          startingBankroll: 1500,
+          minBet: 1,
+          maxBet: 500,
+          chipDenominations: [1, 5, 25, 100, 500],
+        },
+      }),
+    )
     const { useBankrollStore } = await import('../bankrollStore')
-    useBankrollStore.setState({ currentBet: 10, handBets: [10, 5] })
+    const state = useBankrollStore.getState()
+    expect(state.bankroll).toBe(1500) // reset to startingBankroll, ignoring saved bankroll: 0
+    expect(state.lastBet).toBe(50) // lastBet still hydrated
+    expect(state.settings.startingBankroll).toBe(1500)
+  })
+
+  it('does NOT persist bankroll, currentBet, or handBets', async () => {
+    const { useBankrollStore } = await import('../bankrollStore')
+    useBankrollStore.setState({ bankroll: 500, currentBet: 10, handBets: [10, 5] })
     const raw = storage.get(STORAGE_KEY)
     expect(raw).toBeDefined()
     const parsed = JSON.parse(raw!) as Record<string, unknown>
+    expect('bankroll' in parsed).toBe(false)
     expect('currentBet' in parsed).toBe(false)
     expect('handBets' in parsed).toBe(false)
   })
