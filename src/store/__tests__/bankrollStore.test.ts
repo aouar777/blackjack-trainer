@@ -106,4 +106,115 @@ describe('bankrollStore', () => {
       chipDenominations: [1, 5, 25, 100, 500],
     })
   })
+
+  // -------------------------------------------------------------------------
+  // lastBet persistence (Quick Task 1 — QUICK-PERSIST-LAST-BET)
+  // -------------------------------------------------------------------------
+  describe('lastBet persistence', () => {
+    it('defaults lastBet to null when localStorage is empty', async () => {
+      const { useBankrollStore } = await import('../bankrollStore')
+      const state = useBankrollStore.getState()
+      expect(state.lastBet).toBeNull()
+    })
+
+    it('hydrates lastBet from localStorage', async () => {
+      storage.set(
+        STORAGE_KEY,
+        JSON.stringify({
+          bankroll: 500,
+          lastBet: 25,
+          settings: {
+            startingBankroll: 1000,
+            minBet: 1,
+            maxBet: 500,
+            chipDenominations: [1, 5, 25, 100, 500],
+          },
+        }),
+      )
+      const { useBankrollStore } = await import('../bankrollStore')
+      const state = useBankrollStore.getState()
+      expect(state.lastBet).toBe(25)
+    })
+
+    it('persists lastBet changes to localStorage', async () => {
+      const { useBankrollStore } = await import('../bankrollStore')
+      useBankrollStore.setState({ lastBet: 50 })
+      const raw = storage.get(STORAGE_KEY)
+      expect(raw).toBeDefined()
+      const parsed = JSON.parse(raw!) as { lastBet: number }
+      expect(parsed.lastBet).toBe(50)
+    })
+
+    it('clears lastBet on null write', async () => {
+      const { useBankrollStore } = await import('../bankrollStore')
+      useBankrollStore.setState({ lastBet: 50 })
+      useBankrollStore.setState({ lastBet: null })
+      const raw = storage.get(STORAGE_KEY)
+      expect(raw).toBeDefined()
+      const parsed = JSON.parse(raw!) as { lastBet: number | null }
+      expect(parsed.lastBet).toBeNull()
+    })
+  })
+})
+
+// ---------------------------------------------------------------------------
+// clampBetToBankroll — pure helper exported from useBankrollActions
+// (lives here because bankrollStore.test.ts already has the localStorage stub
+// pattern set up via beforeEach; the helper itself reads no store state.)
+// ---------------------------------------------------------------------------
+describe('clampBetToBankroll', () => {
+  const settings = {
+    startingBankroll: 1000,
+    minBet: 5,
+    maxBet: 500,
+    chipDenominations: [5, 25, 100, 500],
+  }
+
+  it('returns lastBet when it is affordable', async () => {
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(50, 1000, settings)).toBe(50)
+  })
+
+  it('returns largest affordable chip when lastBet exceeds bankroll', async () => {
+    // lastBet=200, bankroll=80 → largest chip ≤ 80 AND ≤ maxBet AND ≥ minBet = 25
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(200, 80, settings)).toBe(25)
+  })
+
+  it('falls through to minBet when no chip denomination fits but minBet does NOT fit either', async () => {
+    // lastBet=200, bankroll=10, denoms=[25,100,500], minBet=5 →
+    // Path 1 fails (200>10), Path 2 finds no denom ≤ 10, falls to Path 3
+    // Path 3: firstFit on [25,100,500] with bankroll=10 → undefined → minBet=5
+    const tightSettings = { ...settings, chipDenominations: [25, 100, 500] }
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(200, 10, tightSettings)).toBe(5)
+  })
+
+  it('returns minBet when lastBet is null and no chip denomination fits', async () => {
+    const tightSettings = { ...settings, chipDenominations: [25, 100, 500] }
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(null, 10, tightSettings)).toBe(5)
+  })
+
+  it('returns first affordable chip when lastBet is null (preserves prior default)', async () => {
+    // First chip in [5,25,100,500] that fits at bankroll 1000 = 5
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(null, 1000, settings)).toBe(5)
+  })
+
+  it('returns largest affordable chip when lastBet sits below minBet (stale post-settings-bump)', async () => {
+    // lastBet=2 (stale), minBet=5 → Path 1 fails (2<5), Path 2 picks largest chip = 500
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(2, 1000, settings)).toBe(500)
+  })
+
+  it('returns lastBet when bankroll exactly equals lastBet (boundary)', async () => {
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(50, 50, settings)).toBe(50)
+  })
+
+  it('returns lastBet when lastBet equals maxBet (boundary)', async () => {
+    const { clampBetToBankroll } = await import('../../hooks/useBankrollActions')
+    expect(clampBetToBankroll(500, 1000, settings)).toBe(500)
+  })
 })

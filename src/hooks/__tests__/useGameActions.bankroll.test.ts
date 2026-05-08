@@ -206,8 +206,10 @@ describe('useGameActions bankroll integration', () => {
 
     const bankrollState = useBankrollStore.getState()
     expect(bankrollState.bankroll).toBe(1015)
-    expect(bankrollState.currentBet).toBeNull()
-    expect(bankrollState.handBets).toEqual([])
+    // Post Quick Task 1: creditOutcomes leaves currentBet/handBets intact for
+    // OutcomeBanner ChipStack — they're cleared by the next placeBet.
+    expect(bankrollState.currentBet).toBe(10)
+    expect(bankrollState.handBets).toEqual([10])
   })
 
   it('credits push on both-naturals — bet is returned (bankroll unchanged net)', () => {
@@ -238,7 +240,9 @@ describe('useGameActions bankroll integration', () => {
 
     const bankrollState = useBankrollStore.getState()
     expect(bankrollState.bankroll).toBe(1000) // net zero
-    expect(bankrollState.currentBet).toBeNull()
+    // Post Quick Task 1: transient state preserved for OutcomeBanner
+    expect(bankrollState.currentBet).toBe(10)
+    expect(bankrollState.handBets).toEqual([10])
   })
 
   it('does not credit dealer_blackjack — keeps bet forfeited', () => {
@@ -269,8 +273,9 @@ describe('useGameActions bankroll integration', () => {
 
     const bankrollState = useBankrollStore.getState()
     expect(bankrollState.bankroll).toBe(990) // bet forfeited
-    expect(bankrollState.currentBet).toBeNull()
-    expect(bankrollState.handBets).toEqual([])
+    // Post Quick Task 1: transient state preserved for OutcomeBanner
+    expect(bankrollState.currentBet).toBe(10)
+    expect(bankrollState.handBets).toEqual([10])
   })
 
   // -------------------------------------------------------------------------
@@ -300,8 +305,9 @@ describe('useGameActions bankroll integration', () => {
 
     const bankrollState = useBankrollStore.getState()
     expect(bankrollState.bankroll).toBe(1010) // 990 + 20
-    expect(bankrollState.currentBet).toBeNull()
-    expect(bankrollState.handBets).toEqual([])
+    // Post Quick Task 1: handBets preserved for OutcomeBanner ChipStack
+    expect(bankrollState.currentBet).toBeNull() // never set in this test
+    expect(bankrollState.handBets).toEqual([10])
 
     const gameStoreState = useGameStore.getState()
     expect(gameStoreState.gamePhase).toBe('outcome')
@@ -334,8 +340,9 @@ describe('useGameActions bankroll integration', () => {
     const bankrollState = useBankrollStore.getState()
     // player_bust → credit = 0; bankroll stays at 990
     expect(bankrollState.bankroll).toBe(990)
-    expect(bankrollState.currentBet).toBeNull()
-    expect(bankrollState.handBets).toEqual([])
+    // Post Quick Task 1: handBets preserved for OutcomeBanner ChipStack
+    expect(bankrollState.currentBet).toBeNull() // never set in this test
+    expect(bankrollState.handBets).toEqual([10])
   })
 
   it('credits push back to bankroll on tie', () => {
@@ -360,7 +367,9 @@ describe('useGameActions bankroll integration', () => {
 
     const bankrollState = useBankrollStore.getState()
     expect(bankrollState.bankroll).toBe(1000) // 990 + 10
-    expect(bankrollState.currentBet).toBeNull()
+    // Post Quick Task 1: handBets preserved for OutcomeBanner ChipStack
+    expect(bankrollState.currentBet).toBeNull() // never set in this test
+    expect(bankrollState.handBets).toEqual([10])
   })
 
   // -------------------------------------------------------------------------
@@ -421,9 +430,11 @@ describe('useGameActions bankroll integration', () => {
     vi.advanceTimersByTime(DEALER_HIT_DELAY_MS)
 
     const bankrollState = useBankrollStore.getState()
-    // After resolve: currentBet=null, handBets=[]
+    // Post Quick Task 1: creditOutcomes preserves transient bet state for OutcomeBanner.
+    // currentBet was never set in this test (defaults to null), and handBets retains
+    // the doubled bet [20] until the next placeBet/clearBets.
     expect(bankrollState.currentBet).toBeNull()
-    expect(bankrollState.handBets).toEqual([])
+    expect(bankrollState.handBets).toEqual([20])
 
     // Player 15 vs dealer 17 → dealer_win → bankroll stays at 970
     const gameStoreState = useGameStore.getState()
@@ -498,8 +509,10 @@ describe('useGameActions bankroll integration', () => {
     // total: 980 + 20 + 10 = 1010
     const outcomes = gameStoreState.gameState?.outcomes
     expect(outcomes).toBeDefined()
-    expect(bankrollState.currentBet).toBeNull()
-    expect(bankrollState.handBets).toEqual([])
+    // Post Quick Task 1: creditOutcomes preserves transient bet state for OutcomeBanner.
+    // currentBet stays at 10 and handBets stays [10,10] until the next placeBet/clearBets.
+    expect(bankrollState.currentBet).toBe(10)
+    expect(bankrollState.handBets).toEqual([10, 10])
     // Verify bankroll changed correctly based on actual outcomes
     if (outcomes?.[0] === 'player_win' && outcomes?.[1] === 'push') {
       expect(bankrollState.bankroll).toBe(1010)

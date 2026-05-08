@@ -11,6 +11,7 @@ export interface BankrollStore {
   bankroll: number
   currentBet: number | null
   handBets: number[]
+  lastBet: number | null
   settings: BankrollSettings
 }
 
@@ -23,12 +24,20 @@ const DEFAULT_SETTINGS: BankrollSettings = {
   chipDenominations: [1, 5, 25, 100, 500],
 }
 
-function loadFromStorage(): Partial<{ bankroll: number; settings: BankrollSettings }> {
+function loadFromStorage(): Partial<{
+  bankroll: number
+  lastBet: number | null
+  settings: BankrollSettings
+}> {
   if (typeof window === 'undefined') return {}
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return {}
-    return JSON.parse(raw) as Partial<{ bankroll: number; settings: BankrollSettings }>
+    return JSON.parse(raw) as Partial<{
+      bankroll: number
+      lastBet: number | null
+      settings: BankrollSettings
+    }>
   } catch {
     return {}
   }
@@ -41,18 +50,24 @@ function buildInitialState(): BankrollStore {
     bankroll: saved.bankroll ?? settings.startingBankroll,
     currentBet: null,
     handBets: [],
+    lastBet: saved.lastBet ?? null,
     settings,
   }
 }
 
 export const useBankrollStore = create<BankrollStore>()(() => buildInitialState())
 
-// Subscribe and persist on every change (bankroll + settings only; currentBet/handBets are transient)
+// Subscribe and persist on every change (bankroll + lastBet + settings only;
+// currentBet/handBets are transient).
 // Guard is inside the callback so the subscription is always registered but only writes when window exists
 useBankrollStore.subscribe((state) => {
   if (typeof window === 'undefined') return
   try {
-    const toSave = { bankroll: state.bankroll, settings: state.settings }
+    const toSave = {
+      bankroll: state.bankroll,
+      lastBet: state.lastBet,
+      settings: state.settings,
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave))
   } catch {
     // Quota exceeded or unavailable — silently swallow

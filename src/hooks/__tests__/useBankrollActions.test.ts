@@ -210,13 +210,39 @@ describe('useBankrollActions', () => {
       expect(useBankrollStore.getState().bankroll).toBe(1010)
     })
 
-    it('resets currentBet to null and handBets to [] after crediting', () => {
+    it('preserves currentBet and handBets after crediting (cleared by next placeBet/clearBets)', () => {
+      // Per Quick Task 1: creditOutcomes leaves transient bet state intact so
+      // OutcomeBanner can render a ChipStack on each resolved hand row.
       useBankrollStore.setState({ bankroll: 990, currentBet: 10, handBets: [10] })
       const { creditOutcomes } = useBankrollActions()
       creditOutcomes(['player_win'])
       const state = useBankrollStore.getState()
+      expect(state.currentBet).toBe(10)
+      expect(state.handBets).toEqual([10])
+    })
+
+    it('clearBets() clears currentBet and handBets without touching bankroll/lastBet', () => {
+      useBankrollStore.setState({ bankroll: 1010, currentBet: 10, handBets: [10], lastBet: 10 })
+      const { clearBets } = useBankrollActions()
+      clearBets()
+      const state = useBankrollStore.getState()
       expect(state.currentBet).toBeNull()
       expect(state.handBets).toEqual([])
+      // bankroll and lastBet untouched
+      expect(state.bankroll).toBe(1010)
+      expect(state.lastBet).toBe(10)
+    })
+
+    it('placeBet (called for next hand) clears prior currentBet and handBets', () => {
+      // Simulate end-of-hand state: handBets still set after creditOutcomes,
+      // then user picks a new bet → placeBet clears prior transient state.
+      useBankrollStore.setState({ bankroll: 1010, currentBet: 10, handBets: [10], lastBet: 10 })
+      const { placeBet } = useBankrollActions()
+      placeBet(25)
+      const state = useBankrollStore.getState()
+      expect(state.currentBet).toBe(25)
+      expect(state.handBets).toEqual([])
+      expect(state.lastBet).toBe(25)
     })
   })
 

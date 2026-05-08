@@ -58,7 +58,12 @@ function deductBetOnDealModule(): void {
   useBankrollStore.setState({ bankroll: bankroll - currentBet, handBets: [currentBet] })
 }
 
-/** Module-scope mirror of useBankrollActions.creditOutcomes (used from scheduleNextDraw) */
+/**
+ * Module-scope mirror of useBankrollActions.creditOutcomes (used from
+ * scheduleNextDraw). Credits bankroll only — does NOT clear currentBet/handBets.
+ * Those are cleared by the next placeBet via clearBets() so OutcomeBanner can
+ * render a ChipStack from the still-present handBets during the outcome phase.
+ */
 function creditOutcomesModule(outcomes: (HandOutcome | null)[]): void {
   const { handBets } = useBankrollStore.getState()
   let credit = 0
@@ -75,7 +80,7 @@ function creditOutcomesModule(outcomes: (HandOutcome | null)[]): void {
     }
   })
   const { bankroll } = useBankrollStore.getState()
-  useBankrollStore.setState({ bankroll: bankroll + credit, currentBet: null, handBets: [] })
+  useBankrollStore.setState({ bankroll: bankroll + credit })
 }
 
 // ---------------------------------------------------------------------------

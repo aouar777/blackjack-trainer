@@ -2,13 +2,75 @@ import type { HandOutcome } from '../engine/gameState'
 import { useBankrollStore } from '../store/bankrollStore'
 import type { BankrollSettings } from '../store/bankrollStore'
 
+// ---------------------------------------------------------------------------
+// clampBetToBankroll — pure helper, exported for direct unit testing.
+//
+// Returns the bet amount BetPicker should pre-select on mount.
+// - If lastBet exists and is fully affordable (lastBet between minBet/maxBet
+//   AND <= bankroll) → return lastBet
+// - Else if lastBet exists but exceeds bankroll/maxBet (or sits below minBet)
+//   → return the LARGEST chipDenomination that fits (≤ bankroll, ≤ maxBet,
+//   ≥ minBet). If no chip fits, fall through to Path 3.
+// - Else (no lastBet, or lastBet's Path 2 found nothing) → first chip
+//   denomination that fits, else minBet (preserves prior default behavior).
+//
+// chipDenominations is assumed sorted ascending (enforced by SettingsPanel).
+// ---------------------------------------------------------------------------
+export function clampBetToBankroll(
+  lastBet: number | null,
+  bankroll: number,
+  settings: BankrollSettings,
+): number {
+  const { minBet, maxBet, chipDenominations } = settings
+
+  // Path 1: lastBet exists and is fully affordable → use it as-is
+  if (lastBet != null && lastBet >= minBet && lastBet <= maxBet && lastBet <= bankroll) {
+    return lastBet
+  }
+
+  // Path 2: lastBet exists but is unaffordable (over bankroll/maxBet, or under minBet)
+  // → largest chip denomination that fits. Iterate descending (chipDenominations is ascending).
+  // If no chip fits, fall through to Path 3.
+  if (lastBet != null) {
+    for (let i = chipDenominations.length - 1; i >= 0; i--) {
+      const d = chipDenominations[i]
+      if (d <= bankroll && d <= maxBet && d >= minBet) {
+        return d
+      }
+    }
+  }
+
+  // Path 3: no lastBet (first ever, or post-reset) — preserve prior default.
+  // First chip denom that fits, else minBet.
+  const firstFit = chipDenominations.find((d) => d <= bankroll && d <= maxBet && d >= minBet)
+  return firstFit ?? minBet
+}
+
+// ---------------------------------------------------------------------------
+// useBankrollActions — public hook API for components and game flow.
+// ---------------------------------------------------------------------------
 export function useBankrollActions() {
+  /**
+   * Clears the prior hand's transient bet state. Called at the start of
+   * each new bet (from placeBet) so that creditOutcomes can leave currentBet
+   * and handBets in place during the outcome phase (so OutcomeBanner can
+   * render ChipStack from handBets).
+   */
+  function clearBets(): void {
+    useBankrollStore.setState({ currentBet: null, handBets: [] })
+  }
+
   function placeBet(amount: number): void {
+    // Clear the prior hand's transient bet state BEFORE seeding the new bet.
+    // This is what allows creditOutcomes to leave currentBet/handBets intact
+    // for the OutcomeBanner ChipStack.
+    clearBets()
+
     const { bankroll, settings } = useBankrollStore.getState()
     const rounded = Math.round(amount)
     const clamped = Math.max(settings.minBet, Math.min(settings.maxBet, rounded))
     const safe = Math.min(clamped, bankroll)
-    useBankrollStore.setState({ currentBet: safe })
+    useBankrollStore.setState({ currentBet: safe, lastBet: safe })
   }
 
   function deductBetOnDeal(): void {
@@ -36,6 +98,12 @@ export function useBankrollActions() {
     useBankrollStore.setState({ bankroll: bankroll - originalBet, handBets: newHandBets })
   }
 
+  /**
+   * Credits hand outcomes against handBets and adjusts bankroll.
+   * Does NOT clear currentBet or handBets — those are cleared by the
+   * NEXT placeBet via clearBets(). This lets OutcomeBanner render a
+   * ChipStack on each resolved hand row using the still-present handBets.
+   */
   function creditOutcomes(outcomes: (HandOutcome | null)[]): void {
     const { handBets } = useBankrollStore.getState()
     let credit = 0
@@ -60,12 +128,17 @@ export function useBankrollActions() {
       }
     })
     const { bankroll } = useBankrollStore.getState()
-    useBankrollStore.setState({ bankroll: bankroll + credit, currentBet: null, handBets: [] })
+    useBankrollStore.setState({ bankroll: bankroll + credit })
   }
 
   function resetBankroll(): void {
     const { settings } = useBankrollStore.getState()
-    useBankrollStore.setState({ bankroll: settings.startingBankroll, currentBet: null, handBets: [] })
+    useBankrollStore.setState({
+      bankroll: settings.startingBankroll,
+      currentBet: null,
+      handBets: [],
+      lastBet: null,
+    })
   }
 
   function updateSettings(partial: Partial<BankrollSettings>): void {
@@ -75,6 +148,7 @@ export function useBankrollActions() {
 
   return {
     placeBet,
+    clearBets,
     deductBetOnDeal,
     deductSplitBet,
     deductDoubleBet,
