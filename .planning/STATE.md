@@ -136,6 +136,12 @@ None.
 
 None.
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 1 | Per-hand stacked chip visual + persist last bet across hands (clamped to bankroll) | 2026-05-08 | d3fc811 | [1-per-hand-stacked-chip-visual-persist-las](./quick/1-per-hand-stacked-chip-visual-persist-las/) |
+
 ## Session Continuity
 
 Last session: 2026-05-08
