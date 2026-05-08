@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-05-08T08:24:37.183Z"
+last_updated: "2026-05-08T08:56:02Z"
 progress:
   total_phases: 5
   completed_phases: 5
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 Phase: 5 of 5 (all complete)
 Plan: 16 of 16 complete
 Status: Milestone Complete
-Last activity: 2026-05-08 — Plan 04-04 smoke gate passed; fixed two React rendering hazards (Zustand identity-selector stale render, hooks-after-early-return in ActionButtons)
+Last activity: 2026-05-08 — Quick Task 1 complete: per-hand ChipStack visual + lastBet persistence (clampBetToBankroll helper, creditOutcomes split into credit-only + clearBets-on-placeBet). 188 -> 208 tests passing.
 
 Progress: [██████████] 100%
 
@@ -121,6 +121,7 @@ Recent decisions affecting current work:
 - Plan 04-03: Gear icon visible in both drill and game modes — user may configure bankroll settings before switching modes
 - Plan 04-04: Zustand v5 + React 19 identity selector (`useStore()` no-arg) can fail to trigger re-renders due to fresh-object-reference + batched useSyncExternalStore; project standard is per-field selectors `useStore((s) => s.field)` — applied across all useGameStore subscribers (commit 0eea4ac)
 - Plan 04-04: All useStore hooks MUST be called above any conditional `return null` — hook count must stay stable across renders. ActionButtons hook-rule violation caused white screen on Deal because phase transition idle→player_turn changed hook count (commit 69258a6). Component tests miss this class of bug because they render in isolation
+- Quick Task 1: creditOutcomes contract split — credit-only; transient bet state (currentBet/handBets) preserved through outcome phase, cleared by next placeBet via new clearBets() action. Required so OutcomeBanner can render ChipStack from still-populated handBets. lastBet persisted alongside bankroll/settings in localStorage.
 
 ### Roadmap Evolution
 
@@ -138,5 +139,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-05-08
-Stopped at: Plan 04-04 complete — Phase 4 verified, milestone v1.0 feature-complete
-Resume file: .planning/phases/04-bankroll/04-04-SUMMARY.md
+Stopped at: Quick Task 1 complete — per-hand ChipStack + lastBet persistence
+Resume file: .planning/quick/1-per-hand-stacked-chip-visual-persist-las/1-SUMMARY.md
