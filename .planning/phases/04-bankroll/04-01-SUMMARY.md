@@ -48,7 +48,7 @@ patterns-established:
   - "Pattern: loadFromStorage merges saved settings on top of DEFAULT_SETTINGS so future fields get sensible defaults"
   - "Pattern: subscribe guard in callback body — typeof window === 'undefined' check inside callback not wrapping register call"
 
-requirements-completed: [BANK-01, BANK-02, BANK-03, BANK-04]
+requirements-completed: [BANK-01, BANK-02, BANK-03, BANK-04] # BANK-03 RETRACTED 2026-05-08 by Quick Task 2 — bankroll resets to startingBankroll on each load
 
 # Metrics
 duration: 4min

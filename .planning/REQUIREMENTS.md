@@ -31,7 +31,7 @@
 
 - [x] **BANK-01**: User can set a customizable starting bankroll value before playing in game mode
 - [x] **BANK-02**: User picks a bet amount before each game-mode hand; bankroll updates by win/loss/push/blackjack/double mathematics on hand resolve
-- [x] **BANK-03**: Bankroll persists across browser sessions via localStorage
+- [x] **BANK-03**: Bankroll resets to `settings.startingBankroll` on every page load (Quick Task 2 retracted prior persistence decision; settings + lastBet still persist)
 - [x] **BANK-04**: User can reset bankroll back to the configured starting value via a clear UI affordance with confirmation
 
 ## v2 Requirements
@@ -73,7 +73,7 @@
 | MODE-02 | Phase 3 | In progress (03-01 logic layer complete; UI in 03-02/03-03) |
 | BANK-01 | Phase 4 | Complete |
 | BANK-02 | Phase 4 | Complete |
-| BANK-03 | Phase 4 | Complete |
+| BANK-03 | Phase 4 + Quick Task 2 | Complete (retracted persistence; resets per-load) |
 | BANK-04 | Phase 4 | Complete |
 
 **Coverage:**
@@ -83,4 +83,4 @@
 
 ---
 *Requirements defined: 2026-04-27*
-*Last updated: 2026-04-27 after roadmap creation*
+*Last updated: 2026-05-08 — BANK-03 retracted bankroll persistence (Quick Task 2)*

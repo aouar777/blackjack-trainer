@@ -65,9 +65,17 @@ Customizable virtual bankroll for game mode. User sets a starting bankroll value
 - No auto-reset behavior. Reset is always an explicit user action.
 
 ### Persistence
+
+> **RETRACTED 2026-05-08 by Quick Task 2.** The bullets below describe the ORIGINAL Phase 4 decision. The current behavior is: **bankroll resets to `settings.startingBankroll` on every page load — bankroll is NOT persisted to localStorage**. `settings` (startingBankroll, minBet, maxBet, chipDenominations) and `lastBet` continue to persist. Future agents: do NOT reintroduce bankroll persistence based on the bullets below. See `.planning/quick/2-reset-bankroll-to-startingbankroll-on-ea/` for rationale.
+
+<details>
+<summary>Original Phase 4 persistence decision (RETRACTED — historical only)</summary>
+
 - Bankroll, starting bankroll, min bet, max bet, and chip denominations all persist via localStorage.
 - On app first-load (no localStorage entry yet): use default settings (starting bankroll $1,000, min $1, max $500, chips 1/5/25/100/500). Bankroll initialized to starting bankroll.
 - On subsequent loads: restore saved values verbatim. If bankroll = 0, show the "You're bust" screen on entering game mode (no auto-reset).
+
+</details>
 
 ### Mode integration
 - Bankroll is **game-mode only**. Drill mode is functionally and visually unaffected by Phase 4.

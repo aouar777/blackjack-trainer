@@ -67,11 +67,11 @@ Plans:
 ### Phase 4: Bankroll
 **Goal**: Users can set a starting bankroll, place a bet before each game-mode hand, and see their bankroll move with wins, losses, blackjacks, doubles, and pushes — persisted across sessions and resettable on demand
 **Depends on**: Phase 3
-**Requirements**: BANK-01, BANK-02, BANK-03, BANK-04
+**Requirements**: BANK-01, BANK-02, BANK-03, BANK-04 (BANK-03 RETRACTED 2026-05-08 by Quick Task 2 — bankroll resets to startingBankroll on each load; only settings + lastBet persist)
 **Success Criteria** (what must be TRUE):
   1. User can set / customize a starting bankroll value before playing
   2. Before each game-mode hand, user picks a bet amount; bankroll deducts the bet on deal and credits the result on resolve (1:1 win, 3:2 on blackjack, 2x stake on doubles, push returns the bet)
-  3. Bankroll persists across browser sessions via localStorage; closing and reopening the app shows the same balance
+  3. Bankroll persists across browser sessions via localStorage; closing and reopening the app shows the same balance (RETRACTED 2026-05-08 by Quick Task 2 — bankroll resets to settings.startingBankroll on each load; only settings + lastBet persist)
   4. User can reset bankroll back to the configured starting value via a clear UI affordance with confirmation
 **Plans:** 3/4 plans executed
 Plans:

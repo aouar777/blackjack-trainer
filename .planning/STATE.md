@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-05-08T08:56:02Z"
+last_updated: "2026-05-08T12:00:00Z"
 progress:
   total_phases: 5
   completed_phases: 5
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 Phase: 5 of 5 (all complete)
 Plan: 16 of 16 complete
 Status: Milestone Complete
-Last activity: 2026-05-08 — Quick Task 1 complete: per-hand ChipStack visual + lastBet persistence (clampBetToBankroll helper, creditOutcomes split into credit-only + clearBets-on-placeBet). 188 -> 208 tests passing.
+Last activity: 2026-05-08 — Quick Task 2 complete: BANK-03 retracted; bankroll resets to startingBankroll on each page load (settings + lastBet still persist).
 
 Progress: [██████████] 100%
 
@@ -122,6 +122,7 @@ Recent decisions affecting current work:
 - Plan 04-04: Zustand v5 + React 19 identity selector (`useStore()` no-arg) can fail to trigger re-renders due to fresh-object-reference + batched useSyncExternalStore; project standard is per-field selectors `useStore((s) => s.field)` — applied across all useGameStore subscribers (commit 0eea4ac)
 - Plan 04-04: All useStore hooks MUST be called above any conditional `return null` — hook count must stay stable across renders. ActionButtons hook-rule violation caused white screen on Deal because phase transition idle→player_turn changed hook count (commit 69258a6). Component tests miss this class of bug because they render in isolation
 - Quick Task 1: creditOutcomes contract split — credit-only; transient bet state (currentBet/handBets) preserved through outcome phase, cleared by next placeBet via new clearBets() action. Required so OutcomeBanner can render ChipStack from still-populated handBets. lastBet persisted alongside bankroll/settings in localStorage.
+- Quick Task 2 (RETRACTION): BANK-03 redefined — bankroll value is NOT persisted across browser reloads. Each page load resets bankroll to current settings.startingBankroll. `settings` and `lastBet` still persist (BANK-01 unchanged; Quick Task 1 unchanged). `currentBet`/`handBets` remain transient. Reason: user decided depleted bankrolls carrying across sessions was friction; clean-slate-per-session preferred over manual reset. DO NOT REINTRODUCE BANKROLL PERSISTENCE in future plans.
 
 ### Roadmap Evolution
 
@@ -141,9 +142,10 @@ None.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 1 | Per-hand stacked chip visual + persist last bet across hands (clamped to bankroll) | 2026-05-08 | d3fc811 | [1-per-hand-stacked-chip-visual-persist-las](./quick/1-per-hand-stacked-chip-visual-persist-las/) |
+| 2 | Reset bankroll to startingBankroll on each page load (BANK-03 retraction) | 2026-05-08 | 9f78f6b | [2-reset-bankroll-to-startingbankroll-on-ea](./quick/2-reset-bankroll-to-startingbankroll-on-ea/) |
 
 ## Session Continuity
 
 Last session: 2026-05-08
-Stopped at: Quick Task 1 complete — per-hand ChipStack + lastBet persistence
-Resume file: .planning/quick/1-per-hand-stacked-chip-visual-persist-las/1-SUMMARY.md
+Stopped at: Quick Task 2 complete — BANK-03 retracted; bankroll resets to startingBankroll on each page load
+Resume file: .planning/quick/2-reset-bankroll-to-startingbankroll-on-ea/2-SUMMARY.md

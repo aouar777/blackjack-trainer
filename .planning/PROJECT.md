@@ -24,7 +24,7 @@ Help players internalize basic blackjack strategy by giving immediate, visual fe
 - [ ] Drill mode — just show hand + dealer upcard, pick a move, get feedback, next hand
 - [ ] Switch between full game and drill modes
 - [ ] Customizable bankroll with per-hand bet sizing in game mode (deduct on deal, credit on resolve)
-- [ ] Bankroll persistence across browser sessions
+- [ ] Bankroll resets to the configured starting value on each page load (settings + last bet still persist)
 - [ ] Bankroll reset back to the configured starting value with confirmation
 
 ### Out of Scope
@@ -58,4 +58,4 @@ Help players internalize basic blackjack strategy by giving immediate, visual fe
 | Both game + drill modes | Full play for fun, drill for focused practice | — Pending |
 
 ---
-*Last updated: 2026-04-27 after initialization*
+*Last updated: 2026-05-08 — Quick Task 2 retracted BANK-03 bankroll persistence*

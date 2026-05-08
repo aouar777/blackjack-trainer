@@ -88,7 +88,7 @@
 |----|-------------|-----------------|
 | BANK-01 | User can set a customizable starting bankroll value before playing in game mode | Settings panel in `SettingsPanel.tsx` writing to `bankrollStore.settings.startingBankroll`; persisted in localStorage |
 | BANK-02 | User picks a bet before each game-mode hand; bankroll updates by win/loss/push/blackjack/double math on resolve | `BetPicker` component in `outcome`/`idle` phase; deduct in `dealNext`, credit in `scheduleNextDraw` resolve branch; per-hand bet multiplier tracks double; split deducts second bet in `submitAction` |
-| BANK-03 | Bankroll persists across browser sessions via localStorage | `bankrollStore` uses manual `getItem`/`setItem` pattern; subscribe to store changes and write on every update |
+| BANK-03 | Bankroll persists across browser sessions via localStorage (RETRACTED 2026-05-08 by Quick Task 2 — bankroll resets to settings.startingBankroll on each load; only settings + lastBet persist) | `bankrollStore` uses manual `getItem`/`setItem` pattern; subscribe to store changes and write on every update |
 | BANK-04 | User can reset bankroll to configured starting value via clear UI affordance with confirmation | Reset button in `SettingsPanel` with `useArmedConfirm` hook (3-second arm window, double-click pattern) |
 </phase_requirements>
 
@@ -745,14 +745,14 @@ Note: `BustScreen` has a direct reset button (no double-confirm needed here — 
 | BANK-02 | creditOutcomes(dealer_win/player_bust/dealer_blackjack, bet=10) → bankroll += 0 | Unit | same |
 | BANK-02 | double: handBets[0] doubles, bankroll decremented by original bet | Unit | same |
 | BANK-02 | split: handBets grows, bankroll decremented by currentBet | Unit | same |
-| BANK-03 | bankrollStore loads saved value from localStorage on init | Unit | `npx vitest run src/store/__tests__/bankrollStore.test.ts` |
-| BANK-03 | bankrollStore.subscribe writes to localStorage on state change | Unit | same |
+| BANK-03 | bankrollStore loads saved value from localStorage on init (RETRACTED 2026-05-08 by Quick Task 2 — bankroll always resets to settings.startingBankroll on init; only settings + lastBet hydrate from storage) | Unit | `npx vitest run src/store/__tests__/bankrollStore.test.ts` |
+| BANK-03 | bankrollStore.subscribe writes to localStorage on state change (RETRACTED 2026-05-08 by Quick Task 2 — subscribe writes only `{ settings, lastBet }`; bankroll is not persisted) | Unit | same |
 | BANK-04 | resetBankroll() restores bankroll to settings.startingBankroll | Unit | `npx vitest run src/hooks/__tests__/useBankrollActions.test.ts` |
 | BANK-04 | resetBankroll() preserves settings | Unit | same |
 
 ### Wave 0 Gaps
 
-- [ ] `src/store/__tests__/bankrollStore.test.ts` — covers BANK-01, BANK-03 (localStorage mock via `vi.stubGlobal('localStorage', ...)`)
+- [ ] `src/store/__tests__/bankrollStore.test.ts` — covers BANK-01, BANK-03 (localStorage mock via `vi.stubGlobal('localStorage', ...)`) — BANK-03 RETRACTED 2026-05-08 by Quick Task 2: tests rewritten to assert bankroll resets to startingBankroll on each load.
 - [ ] `src/hooks/__tests__/useBankrollActions.test.ts` — covers BANK-02, BANK-04
 - [ ] `src/hooks/__tests__/useGameActions.bankroll.test.ts` — covers BANK-02 integration (deduct on deal, credit on resolve, natural credit)
 

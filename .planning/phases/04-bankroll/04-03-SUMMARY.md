@@ -54,7 +54,7 @@ key-decisions:
   - "SettingsPanel fields autosave on blur via updateSettings — no explicit Save button needed; simpler flow"
   - "BetArea reads gamePhase from gameStore and bankroll/minBet from bankrollStore — single entry point for idle/outcome/natural rendering decision"
 
-requirements-completed: [BANK-01, BANK-02, BANK-03, BANK-04]
+requirements-completed: [BANK-01, BANK-02, BANK-03, BANK-04] # BANK-03 RETRACTED 2026-05-08 by Quick Task 2 — bankroll resets to startingBankroll on each load
 
 # Metrics
 duration: 10min

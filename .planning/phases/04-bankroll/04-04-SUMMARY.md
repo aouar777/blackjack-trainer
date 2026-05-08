@@ -43,7 +43,7 @@ patterns-established:
 requirements-completed:
   - BANK-01
   - BANK-02
-  - BANK-03
+  - BANK-03 # RETRACTED 2026-05-08 by Quick Task 2 — bankroll resets to startingBankroll on each load
   - BANK-04
 
 duration: 25min
@@ -137,7 +137,8 @@ None — no external service configuration required.
 
 - BANK-01: ✓ User configures starting bankroll via SettingsPanel; persists in localStorage
 - BANK-02: ✓ BetPicker + deduct on deal + credit on resolve + double/split math + affordability gating all confirmed
-- BANK-03: ✓ Bankroll + settings persist across browser refresh; in-flight hand forfeits as designed
+- BANK-03: ✓ Bankroll + settings persist across browser refresh; in-flight hand forfeits as designed (RETRACTED 2026-05-08 by Quick Task 2 — see annotation directly below)
+- **RETRACTED 2026-05-08 (Quick Task 2):** BANK-03 redefined — bankroll resets to settings.startingBankroll on each page load. Settings and lastBet still persist. See `.planning/quick/2-reset-bankroll-to-startingbankroll-on-ea/` for the retraction record.
 - BANK-04: ✓ SettingsPanel reset (3-second armed double-confirm) and BustScreen reset (single-click recovery) both verified
 - Drill mode regression: ✓ identical to before Phase 4
 - Phase 5 polish: ✓ card animations, dealer reveal, strategy highlight all still work
