@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-04-29T15:23:18Z"
+last_updated: "2026-05-08T08:24:37.183Z"
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
 ---
 
 # Project State
@@ -18,14 +18,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Help players internalize basic blackjack strategy by giving immediate, visual feedback on every decision
-**Current focus:** Phase 4 — Bankroll (Plan 3 of N complete)
+**Current focus:** Milestone v1.0 feature-complete — all 5 phases done
 
 ## Current Position
 
-Phase: 4 of 5 (Bankroll — UI Surface)
-Plan: 3 of N in current phase
-Status: In Progress
-Last activity: 2026-04-29 — Completed Plan 04-03 (bankroll UI: BetPicker, BustScreen, BetArea, BankrollChip, SettingsPanel; auto-deal removed; 188 tests pass)
+Phase: 5 of 5 (all complete)
+Plan: 16 of 16 complete
+Status: Milestone Complete
+Last activity: 2026-05-08 — Plan 04-04 smoke gate passed; fixed two React rendering hazards (Zustand identity-selector stale render, hooks-after-early-return in ActionButtons)
 
 Progress: [██████████] 100%
 
@@ -119,6 +119,8 @@ Recent decisions affecting current work:
 - Plan 04-03: BustScreen direct single-click reset (recovery); SettingsPanel 3-second armed double-confirm (destructive) — same action, different contexts, different patterns
 - Plan 04-03: SettingsPanel fields autosave on blur via updateSettings (no Save button) — simpler UX per plan guidance
 - Plan 04-03: Gear icon visible in both drill and game modes — user may configure bankroll settings before switching modes
+- Plan 04-04: Zustand v5 + React 19 identity selector (`useStore()` no-arg) can fail to trigger re-renders due to fresh-object-reference + batched useSyncExternalStore; project standard is per-field selectors `useStore((s) => s.field)` — applied across all useGameStore subscribers (commit 0eea4ac)
+- Plan 04-04: All useStore hooks MUST be called above any conditional `return null` — hook count must stay stable across renders. ActionButtons hook-rule violation caused white screen on Deal because phase transition idle→player_turn changed hook count (commit 69258a6). Component tests miss this class of bug because they render in isolation
 
 ### Roadmap Evolution
 
@@ -135,6 +137,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-04-29
-Stopped at: Completed 04-03-PLAN.md (bankroll UI surface: BetPicker/BustScreen/BetArea/BankrollChip/SettingsPanel + wiring + 188 tests)
-Resume file: .planning/phases/04-bankroll/04-03-SUMMARY.md
+Last session: 2026-05-08
+Stopped at: Plan 04-04 complete — Phase 4 verified, milestone v1.0 feature-complete
+Resume file: .planning/phases/04-bankroll/04-04-SUMMARY.md
